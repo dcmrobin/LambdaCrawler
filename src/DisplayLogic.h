@@ -8,3 +8,4 @@ void RenderButtons();
 void RenderSliders();
 void DrawMinimap();
 void RenderPlayerUI();
+void DrawPlayerStats();

@@ -1,5 +1,6 @@
 #include "DisplayLogic.h"
 
+int healthBarY = 30;
 int hopTimer = 0;
 void RenderPlayer() {
     if (player.dy == -1 && player.spriteName != "player_idle_back_hop") {
@@ -89,7 +90,7 @@ void RenderMenu() {
     // Moved the RenderButtons call back to the main loop, as nothing will be drawn on top of buttons
     if (showSettings) {
         DrawSprite("button", LOGICAL_WIDTH/2 - 30, LOGICAL_HEIGHT/2 - 130, 100, 240); // Draw the settings panel sprite if showSettings is true (button sprite used for now)
-        DrawText("8bitMageFont", "Settings", LOGICAL_WIDTH/2 + 10, LOGICAL_HEIGHT/2 - 50, {63, 63, 63}, 0.5, ALIGN_CENTER); // Draw settings panel header
+        DrawText(defaultFont, "Settings", LOGICAL_WIDTH/2 + 10, LOGICAL_HEIGHT/2 - 50, {63, 63, 63}, 0.5, ALIGN_CENTER); // Draw settings panel header
 
         // Set up exit settings button
         buttons[4].text = ""; // Exit settings button has no text on it
@@ -112,7 +113,7 @@ void RenderMenu() {
         sliders[0].y = LOGICAL_HEIGHT/2 - 30;
 
         // Set up window mode options
-        DrawText("8bitMageFont", "Window mode:", LOGICAL_WIDTH/2 + 20, LOGICAL_HEIGHT/2 - 15, {63, 63, 63}, 0.3, ALIGN_CENTER); // Window options header
+        DrawText(defaultFont, "Window mode:", LOGICAL_WIDTH/2 + 20, LOGICAL_HEIGHT/2 - 15, {63, 63, 63}, 0.3, ALIGN_CENTER); // Window options header
         // Fullscreen button
         buttons[5].text = "Fullscreen";
         buttons[5].textSize = 0.2f;
@@ -130,7 +131,7 @@ void RenderMenu() {
         buttons[6].width = 40;
         buttons[6].height = 20;
         // Privacy agreement text box
-        DrawTextBox("8bitMageFont", "By playing this game as a student, you accept that your player data will be uploaded to a database for inspection.",
+        DrawTextBox(defaultFont, "By playing this game as a student, you accept that your player data will be uploaded to a database for inspection.",
             LOGICAL_WIDTH/2 + 20, LOGICAL_HEIGHT/2 + 10, 70, 100, {63, 63, 63}, 0.15f, ALIGN_CENTER); // Again, didn't fit the whole line on the screen so I split it
         // Load settings button
         buttons[7].text = buttons[7].text == "Loaded" || buttons[7].text == "None" || buttons[7].text == "Corrupt" ? buttons[7].text : "Load";
@@ -174,7 +175,7 @@ void RenderButtons() {
         // Draw the button's text centered on the button
         int centerX = button.x + (button.width / 2);
         int centerY = button.y + (button.height / 2);
-        DrawText("8bitMageFont", button.text, centerX, button.pressed || !button.active ? centerY + 1 : centerY, button.textColor, button.textSize, ALIGN_CENTER);
+        DrawText(defaultFont, button.text, centerX, button.pressed || !button.active ? centerY + 1 : centerY, button.textColor, button.textSize, ALIGN_CENTER);
     }
 }
 
@@ -186,7 +187,7 @@ void RenderSliders() {
         float normalizedSliderValue = (slider.value / slider.maxValue) * slider.width;
 
         // Draw slider label with value printed as well- example: "Volume: 45"
-        DrawText("8bitMageFont", slider.text + std::to_string((int)slider.value), slider.x, slider.y - slider.height, slider.textColor, 0.3, ALIGN_LEFT);
+        DrawText(defaultFont, slider.text + std::to_string((int)slider.value), slider.x, slider.y - slider.height, slider.textColor, 0.3, ALIGN_LEFT);
         
         // Draw the slider's background with a height of slightly less than the sliders actual height
         FillRect(slider.x, slider.y, slider.width, slider.height*0.8, {0, 0, 0, 255});
@@ -213,8 +214,10 @@ void DrawMinimap() {
     buttons[0].x = (LOGICAL_WIDTH / 2) + 160 + minimapOffset - buttons[0].width;
     buttons[0].y = (LOGICAL_HEIGHT /2 ) - 125;
     buttons[0].active = true;
+    healthBarY = 30;
     if (minimapOffset != 0) { // Only draw the minimap if it is shown
         FillRect(minimapElementX, 1, minimapSize + 2, minimapSize + 2, {75, 105, 47, 255}); // Draw the background
+        healthBarY = 80;
         // Loop through the whole map to get the brightness value of each tile
         for (int x = 0; x < mapWidth; x++) {
             for (int y = 0; y < mapHeight; y++) {
@@ -252,9 +255,16 @@ void DrawMinimap() {
     }
 }
 
+void DrawPlayerStats() {
+    FillRect(214, healthBarY - 1, 102, 12, {100, 100, 100, 255});
+    FillRect(215, healthBarY, player.currentHealth, 10, {255, 0, 0, 255});
+    DrawText(defaultFont, "HP:", 200, healthBarY, {255, 255, 255, 255}, 0.3, ALIGN_LEFT);
+}
+
 void RenderPlayerUI() {
     // Draw a minimap in the top right corner of the screen, showing the player's position and the surrounding area
     DrawMinimap();
     RenderButtons();
     UpdateButtons();
+    DrawPlayerStats();
 }

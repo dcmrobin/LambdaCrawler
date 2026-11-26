@@ -152,3 +152,5 @@ struct Partition {
     int y;
     bool connected = false;
 };
+
+const std::string defaultFont = "8bitMageFont";

@@ -14,7 +14,7 @@ void game_setup() {
     }
     SetCustomCursor("cursor_normal", 0, 0); // Set hotspot (top-left corner)
     ShowSystemCursor(false);
-    LoadFont("8bitMageFont", "assets/fonts/DiaryOfAn8BitMage-lYDD.ttf", 24);
+    LoadFont(defaultFont, "assets/fonts/DiaryOfAn8BitMage-lYDD.ttf", 24);
     // Center camera at start if needed
     if (currentLevel > 0) {
         cameraXF = player.x + player.hitbox.width / 2 - LOGICAL_WIDTH / 2;

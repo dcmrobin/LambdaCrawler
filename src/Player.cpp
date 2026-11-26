@@ -80,9 +80,9 @@ void HandlePlayerInput() {
             
             if (distanceSq <= interactionRange*interactionRange) {
                 if (mapTiles[x][y].type == CHUTE_CLOSED || mapTiles[x][y].type == CHUTE_OPEN) {
-                    DrawText("8bitMageFont", mapTiles[x][y].type == CHUTE_CLOSED ? "[X] Open chute" : "[X] Close chute", player.x - 12, player.y - 8, {255, 255, 255, 255}, 0.2f, ALIGN_CENTER);
+                    DrawText(defaultFont, mapTiles[x][y].type == CHUTE_CLOSED ? "[X] Open chute" : "[X] Close chute", player.x - 12, player.y - 8, {255, 255, 255, 255}, 0.2f, ALIGN_CENTER);
                     if (mapTiles[x][y].type == CHUTE_OPEN) {
-                        DrawText("8bitMageFont", "[Enter] Enter chute", player.x - 12, player.y - 3, {255, 255, 255, 255}, 0.2f, ALIGN_CENTER);
+                        DrawText(defaultFont, "[Enter] Enter chute", player.x - 12, player.y - 3, {255, 255, 255, 255}, 0.2f, ALIGN_CENTER);
                         if (IsKeyPressed(KEY_ENTER, false)) {
                             // player has gone down the chute
                         }
