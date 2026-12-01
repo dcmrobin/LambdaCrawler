@@ -16,6 +16,7 @@
 #include "Player.h"
 #include "Map.h"
 #include "DisplayLogic.h"
+#include "Entities.h"
 
 extern float cameraXF;
 extern float cameraYF;

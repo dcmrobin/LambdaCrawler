@@ -15,3 +15,5 @@ struct Entity {
 };
 
 extern std::vector<Entity> entities;
+
+void UpdateEntities();

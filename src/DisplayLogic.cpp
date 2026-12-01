@@ -36,6 +36,13 @@ void RenderPlayer() {
     DrawSprite(player.spriteName, player.x - cameraX, player.y - cameraY, 16, 32); // Draw the current player sprite
 }
 
+void RenderEntities() {
+    extern int cameraX, cameraY;
+    for (auto& entity : entities) {
+        DrawSprite(entity.spriteName, entity.x - cameraX, entity.y - cameraY, entity.hitbox.width, entity.hitbox.height);
+    }
+}
+
 void RenderMap() {
     // Get player tile position
     extern int cameraX, cameraY;
