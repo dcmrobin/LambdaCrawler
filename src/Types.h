@@ -153,4 +153,10 @@ struct Partition {
     bool connected = false;
 };
 
+struct PathNode {
+    int x = 0;
+    int y = 0;
+    bool visited = false;
+};
+
 const std::string defaultFont = "8bitMageFont";
