@@ -145,6 +145,12 @@ bool IsVisibleFromPosition(int startX, int startY, int targetX, int targetY) {
     return true;
 }
 
+bool IsNearPosition(int startX, int startY, int targetX, int targetY, int distance) {
+    int dx = targetX - startX;
+    int dy = targetY - startY;
+    return (dx * dx + dy * dy) <= (distance * distance);
+}
+
 float CalculateBrightness(int mapX, int mapY, int playerX, int playerY, bool visited) {
     constexpr float maxBrightness = 1.0f;
     const float minBrightness = visited ? 0.2f : 0.0f;

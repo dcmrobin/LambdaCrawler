@@ -156,6 +156,10 @@ struct Partition {
 struct PathNode {
     int x = 0;
     int y = 0;
+    PathNode* parent = nullptr;
+    int gCost = 0;
+    int hCost = 0;
+    int fCost = 0;
     bool visited = false;
 };
 

@@ -10,7 +10,11 @@ struct Entity {
     int damage = 10;
     int maxHealth = 100;
     int currentHealth = 100;
+    int detectionRange = 10; // in tiles
+    int giveUpTimer = 0;
     Hitbox hitbox = {0, 0, 16, 16};
+    std::vector<PathNode> openList = {};
+    std::vector<PathNode> closedList = {};
     std::vector<PathNode> path = {};
 };
 

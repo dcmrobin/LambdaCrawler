@@ -34,6 +34,7 @@ bool CoinFlip();
 bool IsKeyPressed(InputKey key, bool held);
 void ChangeTile(int x, int y, bool solid, TileType type);
 bool IsVisibleFromPosition(int startX, int startY, int targetX, int targetY);
+bool IsNearPosition(int startX, int startY, int targetX, int targetY, int distance);
 float CalculateBrightness(int mapX, int mapY, int playerX, int playerY, bool visited);
 void UpdateButtons();
 bool IsMouseButtonPressed(int button);
