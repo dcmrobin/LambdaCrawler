@@ -202,15 +202,18 @@ void Split(Partition region, int axis) {
     }
 }
 
-void UpdateMap() {
-    /*for (int x = 0; x < mapWidth; x++) {
-        for (int y = 0; y < mapHeight; y++) {
-            // Update the hitbox based on the tile's position and solid state
-            if (mapTiles[x][y].solid) {
-                mapTiles[x][y].hitbox = {mapTiles[x][y].x, mapTiles[x][y].y, mapTiles[x][y].width, mapTiles[x][y].height};
-            } else {
-                mapTiles[x][y].hitbox = {0, 0, 0, 0}; // Non-solid tiles have no hitbox
-            }
+void SpawnEntities() {
+    for (int i = 0; i < (int)mapPartitions.size(); i++) {
+        Partition& room = mapPartitions[i]; // Declare the current room for easy access
+        if (CoinFlip()) {
+            continue; // 50% to not have enemy in this room
         }
-    }*/
+        int randX = Random(room.x + 1, room.x + room.width - 2); // Random x position in the room
+        int randY = Random(room.y + 1, room.y + room.height - 2); // Random y position in the room
+        // Spawn an entity at the random position
+        Entity enemy = {}; // Declare the default enemy entity
+        enemy.x = randX * tileSize; // Set its position
+        enemy.y = randY * tileSize;
+        entities.push_back(enemy); // Add the new enemy to the list of enemies for updating and rendering
+    }
 }

@@ -39,7 +39,6 @@ void UpdateGame() {
         UpdateKeyStates();
         HandlePlayerInput();
         UpdateEntities();
-        UpdateMap();
         UpdateCamera();
     } else if (gameState == STATE_MENU) {
         UpdateMenu();

@@ -112,14 +112,14 @@ void ChangeTile(int x, int y, bool solid, TileType type) {
     mapTiles[x][y].type = type;
 }
 
-bool IsVisibleFromPlayer(int playerX, int playerY, int targetX, int targetY) {
-    const int dx = std::abs(targetX - playerX);
-    const int dy = std::abs(targetY - playerY);
-    const int stepX = playerX < targetX ? 1 : -1;
-    const int stepY = playerY < targetY ? 1 : -1;
+bool IsVisibleFromPosition(int startX, int startY, int targetX, int targetY) {
+    const int dx = std::abs(targetX - startX);
+    const int dy = std::abs(targetY - startY);
+    const int stepX = startX < targetX ? 1 : -1;
+    const int stepY = startY < targetY ? 1 : -1;
     int error = dx - dy;
-    int x = playerX;
-    int y = playerY;
+    int x = startX;
+    int y = startY;
 
     while (x != targetX || y != targetY) {
         const int doubledError = 2 * error;
@@ -174,7 +174,7 @@ float CalculateBrightness(int mapX, int mapY, int playerX, int playerY, bool vis
             }
 
             totalNeighbors++;
-            if (IsVisibleFromPlayer(playerX, playerY, neighborX, neighborY)) {
+            if (IsVisibleFromPosition(playerX, playerY, neighborX, neighborY)) {
                 litNeighbors++;
             }
         }
@@ -270,6 +270,7 @@ void TriggerButtonAction(ButtonAction action) {
             }
             gameState = STATE_RUN; // Change the gameState to playing the game so that rendering logic changes from rendering the menu to rendering the game
             GenerateMap();
+            SpawnEntities();
             currentLevel = 1;
             break;
         case BTN_LOAD_GAME:

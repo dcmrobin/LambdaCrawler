@@ -17,4 +17,4 @@ extern int currentLevel;
 
 void GenerateMap();
 void Split(Partition region, int axis /*0=random 1=horizontal 2=vertical*/);
-void UpdateMap();
+void SpawnEntities();
