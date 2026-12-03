@@ -156,7 +156,8 @@ struct Partition {
 struct PathNode {
     int x = 0;
     int y = 0;
-    PathNode* parent = nullptr;
+    int parentX = 0;
+    int parentY = 0;
     int gCost = 0;
     int hCost = 0;
     int fCost = 0;

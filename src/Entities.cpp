@@ -17,7 +17,7 @@ PathNode GetNodeInList(PathNode node, std::vector<PathNode> list) {
             return listNode;
         }
     }
-    return {0, 0, nullptr, 0, 0, 0, false}; // Return a default PathNode if not found
+    return {0, 0, 0, 0, 0, 0, 0, false}; // Return a default PathNode if not found
 }
 
 void UpdateEntities() {
@@ -35,27 +35,35 @@ void UpdateEntities() {
                 int entityTileY = entity.y / tileSize;
 
                 // First add current node to the open list
-                PathNode startNode = {entityTileX, entityTileY, nullptr, 0, 0, 0, false};
+                PathNode startNode = {entityTileX, entityTileY, 0, 0, 0, 0, 0, false};
                 entity.openList.push_back(startNode);
 
                 while (!entity.openList.empty()) {
                     // Pick node with lowest fCost from the open list as current node
                     PathNode lowestFCostNode = entity.openList[0];
+                    int lowestFCostIndex = 0;
                     for (int i = 0; i < (int)entity.openList.size(); i++) {
                         if (entity.openList[i].fCost < lowestFCostNode.fCost) {
                             lowestFCostNode = entity.openList[i]; // Get the lowest fCost node from the open list
+                            lowestFCostIndex = i; // Get the index of the lowest fCost node from the open list
                         }
                     }
 
                     // Is current node target node? If so, the path has been found, as the entity is already there
                     if (lowestFCostNode.x == player.x / tileSize && lowestFCostNode.y == player.y / tileSize) {
-                        // Move current node to path and break out of the loop
-                        entity.path.push_back(lowestFCostNode);
+                        // Path has been found! Construct the path.
+                        entity.path.clear();
+                        PathNode currentNode = lowestFCostNode;
+                        while (currentNode.x != entityTileX || currentNode.y != entityTileY) {
+                            entity.path.push_back(currentNode);
+                            currentNode = GetNodeInList({currentNode.parentX, currentNode.parentY, 0, 0, 0, 0, 0, false}, entity.closedList);
+                        }
+                        entity.path.reverse(); // Reverse the path so that it goes from the entity to the player
                         break;
                     } else {
                         // Move current node from open list to closed list
                         entity.closedList.push_back(lowestFCostNode);
-                        entity.openList.erase(lowestFCostNode);
+                        entity.openList.erase(entity.openList.begin() + lowestFCostIndex);
                     }
                     
                     // For each neighbor of the current node, is the neighbor a wall or in a closed list?
@@ -63,7 +71,7 @@ void UpdateEntities() {
                         for (int y = -1; y <= 1; y++) {
                             if (x == 0 && y == 0) continue; // Skip the current node itself
 
-                            PathNode neighborNode = {lowestFCostNode.x + x, lowestFCostNode.y + y, lowestFCostNode, 0, 0, 0, false};
+                            PathNode neighborNode = {lowestFCostNode.x + x, lowestFCostNode.y + y, lowestFCostNode.x, lowestFCostNode.y, 0, 0, 0, false};
                             if (mapTiles[lowestFCostNode.y + y][lowestFCostNode.x + x].solid) continue; // Skip if neighbor is a wall
                             if (PathNodeInList(neighborNode, entity.closedList)) continue; // Skip if neighbor is in closed list
 
@@ -85,7 +93,8 @@ void UpdateEntities() {
                             neighborNode.gCost = gCost;
                             neighborNode.hCost = hCost;
                             neighborNode.fCost = fCost;
-                            neighborNode.parent = lowestFCostNode;
+                            neighborNode.parentX = lowestFCostNode.x;
+                            neighborNode.parentY = lowestFCostNode.y;
                             entity.openList.push_back(neighborNode);
                         }
                     }
