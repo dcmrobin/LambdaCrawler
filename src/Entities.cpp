@@ -22,7 +22,7 @@ void UpdateEntities() {
                 
                 // Pick node with lowest fCost from the open list as current node
                 PathNode lowestFCostNode = entity.openList[0];
-                for (int i = 0; i < entity.openList.size(); i++) {
+                for (int i = 0; i < (int)entity.openList.size(); i++) {
                     if (entity.openList[i].fCost < lowestFCostNode.fCost) {
                         lowestFCostNode = entity.openList[i]; // Get the lowest fCost node from the open list
                     }
@@ -43,7 +43,7 @@ void UpdateEntities() {
                     for (int y = -1; y <= 1; y++) {
                         if (x == 0 && y == 0) continue; // Skip the current node itself
                         if (mapTiles[lowestFCostNode.y + y][lowestFCostNode.x + x].solid) continue; // Skip if neighbor is a wall
-                        if (entity.closedList.contains) // NOT HOW YOU DO IT brb
+                        if (PathNodeInClosedList(lowestFCostNode, entity.closedList)) continue; // Skip if neighbor is in closed list
                     }
                 }
             }

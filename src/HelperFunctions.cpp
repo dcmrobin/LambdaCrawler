@@ -467,3 +467,12 @@ void UpdateSliders() {
         }
     }
 }
+
+bool PathNodeInClosedList(PathNode node, std::vector<PathNode> closedList) {
+    for (auto& closedNode : closedList) {
+        if (node.x == closedNode.x && node.y == closedNode.y) {
+            return true;
+        }
+    }
+    return false;
+}
