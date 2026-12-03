@@ -58,7 +58,7 @@ void UpdateEntities() {
                             entity.path.push_back(currentNode);
                             currentNode = GetNodeInList({currentNode.parentX, currentNode.parentY, 0, 0, 0, 0, 0, false}, entity.closedList);
                         }
-                        entity.path.reverse(); // Reverse the path so that it goes from the entity to the player
+                        std::reverse(entity.path.begin(), entity.path.end()); // Reverse the path so that it goes from the entity to the player
                         break;
                     } else {
                         // Move current node from open list to closed list
@@ -84,7 +84,7 @@ void UpdateEntities() {
                             // Is this neighbor already in the open list but with a lower F cost? Skip it if so
                             if (PathNodeInList(neighborNode, entity.openList)) {
                                 PathNode existingNode = GetNodeInList(neighborNode, entity.openList);
-                                if (existingNode.fCost <= fCost) {
+                                if (existingNode.fCost <= fCost) {                                          // UH OH, even if we found a cheaper path, but the neighbor already exists in the open list, it skips it! It should update it instead.
                                     continue;
                                 }
                             }
