@@ -270,6 +270,10 @@ void TriggerButtonAction(ButtonAction action) {
         case BTN_QUIT_APPLICATION:
             std::exit(0); // Cleanly exit the application
             break;
+        case BTN_SHOW_STATEMENT:
+            GenerateLambdaStatement(); // Generate a new lambda statement for the player to simplify
+            gameState = STATE_SHOW_STATEMENT; // Change the gameState to show the statement that needs to be simplified in this run
+            break;
         case BTN_START_GAME:
             for (auto &button : buttons) {
                 button.text = "null"; // Loop through all of the buttons and disable them, as they are not present in the initial game view

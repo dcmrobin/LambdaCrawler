@@ -17,6 +17,7 @@
 #include "Map.h"
 #include "DisplayLogic.h"
 #include "Entities.h"
+#include "LambdaLogic.h"
 
 extern float cameraXF;
 extern float cameraYF;

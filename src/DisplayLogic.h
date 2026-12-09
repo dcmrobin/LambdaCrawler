@@ -3,6 +3,7 @@
 
 void RenderPlayer();
 void RenderEntities();
+void ShowStatement();
 void RenderMap();
 void RenderMenu();
 void RenderButtons();

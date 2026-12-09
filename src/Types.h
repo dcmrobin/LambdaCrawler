@@ -35,6 +35,7 @@ enum InputKey {
 enum GameStates {
     STATE_MENU,
     STATE_RUN,
+    STATE_SHOW_STATEMENT,
     STATE_PAUSE
 }; // Defining all possible game states
 
@@ -165,3 +166,29 @@ struct PathNode {
 };
 
 const std::string defaultFont = "8bitMageFont";
+
+enum LambdaNodeType {
+    LAMBDA_VARIABLE,
+    LAMBDA_FUNCTION,
+    LAMBDA_APPLICATION
+};
+
+struct LambdaNode {
+    LambdaNodeType type = LAMBDA_VARIABLE;
+    std::string name = "";
+
+    // Variable: 0 children
+    // Function: 1 child (body)
+    // Application: 2 children (function and argument)
+    std::vector<LambdaNode*> children;
+
+    ~LambdaNode() {
+        for (LambdaNode* child : children) {
+            delete child;
+        }
+    }
+
+    LambdaNode() = default;
+    LambdaNode(const LambdaNode&) = delete;
+    LambdaNode& operator=(const LambdaNode&) = delete;
+};

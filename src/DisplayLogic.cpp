@@ -45,6 +45,13 @@ void RenderEntities() {
     }
 }
 
+void ShowStatement() {
+    buttons[3].text = "Continue"; // Set the text of the continue button to "Continue"
+    buttons[3].action = BTN_START_GAME; // Set the action of the continue button to BTN_START_GAME, which will put the player into the game
+    buttons[3].x = (LOGICAL_WIDTH / 2 - buttons[3].width / 2)-85; // Position the continue button in the middle of the screen
+    buttons[3].y = (LOGICAL_HEIGHT / 2 - buttons[3].height / 2)+30;
+}
+
 void RenderMap() {
     // Get player tile position
     extern int cameraX, cameraY;
