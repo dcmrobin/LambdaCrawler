@@ -39,7 +39,10 @@ void UpdateEntities() {
                     PathNode startNode = {entityTileX, entityTileY, 0, 0, 0, 0, 0, false};
                     entity.openList.push_back(startNode);
 
-                    while (!entity.openList.empty()) {
+                    int expireTimer = 0; // Timer to prevent infinite loops
+
+                    while (!entity.openList.empty() && expireTimer <= 2000) {
+                        expireTimer++; // Increment the expire timer to prevent infinite loops
                         // Pick node with lowest fCost from the open list as current node
                         PathNode lowestFCostNode = entity.openList[0];
                         int lowestFCostIndex = 0;
