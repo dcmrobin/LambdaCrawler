@@ -39,7 +39,7 @@ void RenderPlayer() {
 void RenderEntities() {
     extern int cameraX, cameraY;
     for (auto& entity : entities) {
-        if (IsVisibleFromPosition(player.x / tileSize, player.y / tileSize, entity.x / tileSize, entity.y / tileSize)) { // Only draw the entity if it is within the player's line of sight
+        if (IsVisibleFromPosition((player.x + player.hitbox.x + player.hitbox.width / 2) / tileSize, (player.y + player.hitbox.y + player.hitbox.height / 2) / tileSize, entity.x / tileSize, entity.y / tileSize)) { // Only draw the entity if it is within the player's line of sight
             DrawSprite(entity.spriteName, entity.x - cameraX, entity.y - cameraY, entity.hitbox.width, entity.hitbox.height, CalculateBrightness(entity.x / tileSize, entity.y / tileSize, player.x / tileSize, player.y / tileSize, true));
         }
     }
@@ -233,7 +233,7 @@ void DrawMinimap() {
                 int minimapX = LOGICAL_WIDTH - minimapSize + (x * minimapSize / mapWidth);
                 int minimapY = (y * minimapSize / mapHeight) + 2;
                 bool discovered = (Uint8)(mapTiles[x][y].brightness == 0.0f);
-                bool playerTile = (x == (player.x + player.hitbox.width / 2) / tileSize && y == (player.y + player.hitbox.height * 7) / tileSize);
+                bool playerTile = (x == (player.x + player.hitbox.width / 2) / tileSize && y == ((player.y + player.hitbox.height * 7) / tileSize));
                 // Declare the colours of each tile type, but have them all be black if they haven't been visited
                 Uint8 floorColour = discovered ? 0 : playerTile ? 255 : 20;
                 Uint8 wallColour = discovered ? 0 : playerTile ? 255 : 63;

@@ -18,7 +18,7 @@ void game_setup() {
     // Center camera at start if needed
     if (currentLevel > 0) {
         cameraXF = player.x + player.hitbox.width / 2 - LOGICAL_WIDTH / 2;
-        cameraYF = player.y + player.hitbox.height / 2 - LOGICAL_HEIGHT / 2;
+        cameraYF = player.y + player.hitbox.height * 7 - LOGICAL_HEIGHT / 2;
         cameraX = static_cast<int>(cameraXF);
         cameraY = static_cast<int>(cameraYF);
     } else {

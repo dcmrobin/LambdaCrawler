@@ -2,7 +2,7 @@
 
 std::vector<Entity> entities = {};
 
-bool PathNodeInList(PathNode node, std::vector<PathNode> list) {
+bool PathNodeInList(PathNode node, const std::vector<PathNode>& list) {
     for (auto& listNode : list) {
         if (node.x == listNode.x && node.y == listNode.y) {
             return true;
@@ -11,7 +11,7 @@ bool PathNodeInList(PathNode node, std::vector<PathNode> list) {
     return false;
 }
 
-PathNode GetNodeInList(PathNode node, std::vector<PathNode> list) {
+PathNode GetNodeInList(PathNode node, const std::vector<PathNode>& list) {
     for (auto& listNode : list) {
         if (node.x == listNode.x && node.y == listNode.y) {
             return listNode;
@@ -24,10 +24,8 @@ void UpdateEntities() {
     // A* pathfinding algorithm and movement for each entity
     for (Entity& entity : entities) {
         // Only pathfind (chase) if near the player and is visible to them
-        if (IsNearPosition((player.x + player.hitbox.width/2) / tileSize, (player.y + player.hitbox.height/2)
-         / tileSize, entity.x / tileSize, entity.y / tileSize, entity.detectionRange)) { // If near player
-            if (IsVisibleFromPosition((player.x + player.hitbox.width/2) / tileSize,
-            (player.y + player.hitbox.height/2) / tileSize, entity.x / tileSize, entity.y / tileSize)) { // If visible to player
+        if (IsNearPosition(((player.x + player.hitbox.x + player.hitbox.width / 2) / tileSize), ((player.y + player.hitbox.y + player.hitbox.height / 2) / tileSize), entity.x / tileSize, entity.y / tileSize, entity.detectionRange)) { // If near player
+            if (IsVisibleFromPosition(((player.x + player.hitbox.x + player.hitbox.width / 2) / tileSize), ((player.y + player.hitbox.y + player.hitbox.height / 2) / tileSize), entity.x / tileSize, entity.y / tileSize)) { // If visible to player
                 if (entity.path.empty()) {
                     // Clear the open and closed lists for the entity
                     entity.openList.clear();
@@ -56,7 +54,7 @@ void UpdateEntities() {
                         }
 
                         // Is current node target node? If so, the path has been found, as the entity is already there
-                        if (lowestFCostNode.x == (player.x + player.hitbox.width/2) / tileSize && lowestFCostNode.y == (player.y + player.hitbox.height/2) / tileSize) {
+                        if (lowestFCostNode.x == ((player.x + player.hitbox.x + player.hitbox.width / 2) / tileSize) && lowestFCostNode.y == ((player.y + player.hitbox.y + player.hitbox.height / 2) / tileSize)) {
                             // Path has been found! Construct the path.
                             entity.path.clear();
                             PathNode currentNode = lowestFCostNode;
@@ -76,16 +74,17 @@ void UpdateEntities() {
                         for (int x = -1; x <= 1; x++) {
                             for (int y = -1; y <= 1; y++) {
                                 if (x == 0 && y == 0) continue; // Skip the current node itself
+                                if (lowestFCostNode.x + x < 0 || lowestFCostNode.x + x >= mapWidth
+                                    || lowestFCostNode.y + y < 0 || lowestFCostNode.y + y >= mapHeight) continue; // Skip if neighbor is out of bounds
 
                                 PathNode neighborNode = {lowestFCostNode.x + x, lowestFCostNode.y + y, lowestFCostNode.x, lowestFCostNode.y, 0, 0, 0, false};
-                                if (mapTiles[lowestFCostNode.y + y][lowestFCostNode.x + x].solid) continue; // Skip if neighbor is a wall
+                                if (mapTiles[lowestFCostNode.x + x][lowestFCostNode.y + y].solid) continue; // Skip if neighbor is a wall
                                 if (PathNodeInList(neighborNode, entity.closedList)) continue; // Skip if neighbor is in closed list
 
                                 // Calculate the G cost of the neighbor node
                                 int gCost = lowestFCostNode.gCost + 1;
                                 // Calculate the H cost of the neighbor node (Simply an integer distance from the neighbor node to the target node)
-                                int hCost = std::max(abs((lowestFCostNode.x + x) - ((player.x + player.hitbox.width/2) / tileSize)), abs((lowestFCostNode.y + y) -
-                                    ((player.y + player.hitbox.height/2) / tileSize)));
+                                int hCost = std::max(abs((lowestFCostNode.x + x) - ((player.x + player.hitbox.x + player.hitbox.width / 2) / tileSize)), abs((lowestFCostNode.y + y) - ((player.y + player.hitbox.y + player.hitbox.height / 2) / tileSize)));
                                 // Calculate the F cost of the neighbor node
                                 int fCost = gCost + hCost;
                                 // Is this neighbor already in the open list but with a lower F cost? Skip it if so
@@ -105,6 +104,7 @@ void UpdateEntities() {
                                                 break;
                                             }
                                         }
+                                        continue; // Skip adding the neighbor node to the open list since it already exists with a lower F cost
                                     }
                                 }
 

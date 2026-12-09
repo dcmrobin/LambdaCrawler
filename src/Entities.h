@@ -6,7 +6,7 @@ struct Entity {
     std::string spriteName = "pi_idle";
     int x = 0;
     int y = 0;
-    int speed = 5;
+    int speed = 1;
     int damage = 10;
     int maxHealth = 100;
     int currentHealth = 100;

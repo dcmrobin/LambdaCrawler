@@ -37,7 +37,7 @@ void UpdateCamera() {
     // Camera follows player smoothly if currentLevel > 0
     if (currentLevel > 0) {
         int targetX = player.x + player.hitbox.width / 2 - LOGICAL_WIDTH / 2;
-        int targetY = player.y + player.hitbox.height / 2 - LOGICAL_HEIGHT / 2;
+        int targetY = player.y + player.hitbox.height * 7 - LOGICAL_HEIGHT / 2;
         // Clamp target
         targetX = std::max(0, std::min(targetX, (mapWidth * tileSize) - LOGICAL_WIDTH));
         targetY = std::max(0, std::min(targetY, (mapHeight * tileSize) - LOGICAL_HEIGHT));
