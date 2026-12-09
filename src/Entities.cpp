@@ -24,8 +24,10 @@ void UpdateEntities() {
     // A* pathfinding algorithm and movement for each entity
     for (Entity& entity : entities) {
         // Only pathfind (chase) if near the player and is visible to them
-        if (IsNearPosition((player.x + player.hitbox.width/2) / tileSize, (player.y + player.hitbox.height/2) / tileSize, entity.x / tileSize, entity.y / tileSize, entity.detectionRange)) {
-            if (IsVisibleFromPosition((player.x + player.hitbox.width/2) / tileSize, (player.y + player.hitbox.height/2) / tileSize, entity.x / tileSize, entity.y / tileSize)) {
+        if (IsNearPosition((player.x + player.hitbox.width/2) / tileSize, (player.y + player.hitbox.height/2)
+         / tileSize, entity.x / tileSize, entity.y / tileSize, entity.detectionRange)) { // If near player
+            if (IsVisibleFromPosition((player.x + player.hitbox.width/2) / tileSize,
+            (player.y + player.hitbox.height/2) / tileSize, entity.x / tileSize, entity.y / tileSize)) { // If visible to player
                 if (entity.path.empty()) {
                     // Clear the open and closed lists for the entity
                     entity.openList.clear();
@@ -82,7 +84,8 @@ void UpdateEntities() {
                                 // Calculate the G cost of the neighbor node
                                 int gCost = lowestFCostNode.gCost + 1;
                                 // Calculate the H cost of the neighbor node (Simply an integer distance from the neighbor node to the target node)
-                                int hCost = std::max(abs((lowestFCostNode.x + x) - ((player.x + player.hitbox.width/2) / tileSize)), abs((lowestFCostNode.y + y) - ((player.y + player.hitbox.height/2) / tileSize)));
+                                int hCost = std::max(abs((lowestFCostNode.x + x) - ((player.x + player.hitbox.width/2) / tileSize)), abs((lowestFCostNode.y + y) -
+                                    ((player.y + player.hitbox.height/2) / tileSize)));
                                 // Calculate the F cost of the neighbor node
                                 int fCost = gCost + hCost;
                                 // Is this neighbor already in the open list but with a lower F cost? Skip it if so
