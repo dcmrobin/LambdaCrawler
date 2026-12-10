@@ -227,7 +227,7 @@ void DrawText(const std::string& font_name, const std::string& text, int x, int 
     auto it = fonts.find(font_name);
     if (it == fonts.end()) return;
 
-    SDL_Surface* surface = TTF_RenderText_Solid(it->second, text.c_str(), color);
+    SDL_Surface* surface = TTF_RenderUTF8_Solid(it->second, text.c_str(), color);
     if (!surface) return;
 
     SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
@@ -275,7 +275,7 @@ void DrawTextBox(const std::string& font_name, const std::string& text, int x, i
     while (words >> word) {
         std::string test_line = current_line.empty() ? word : current_line + " " + word;
         int test_width;
-        TTF_SizeText(font, test_line.c_str(), &test_width, nullptr);
+        TTF_SizeUTF8(font, test_line.c_str(), &test_width, nullptr);
 
         if (test_width > max_line_width) {
             if (!current_line.empty()) {
