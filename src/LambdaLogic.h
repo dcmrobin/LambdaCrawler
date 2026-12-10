@@ -6,4 +6,5 @@ extern LambdaNode* rootNode;
 
 LambdaNode* CreateNode(LambdaNodeType type, const std::string& name);
 std::string ConvertNodeToString(LambdaNode* node);
-void Cleanup();
+void LambdaCleanup();
+void TestStatement();

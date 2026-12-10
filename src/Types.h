@@ -61,6 +61,7 @@ enum ButtonAction {
     BTN_SAVE_SETTINGS,
     BTN_APPLY_SETTINGS,
     BTN_TOGGLE_MINIMAP,
+    BTN_SHOW_STATEMENT
 }; // Defining all possible button actions
 
 struct Button {

@@ -46,6 +46,8 @@ void RenderEntities() {
 }
 
 void ShowStatement() {
+    // Draw the current statement string in a text box above the button
+    DrawTextBox(defaultFont, currentStatementString, LOGICAL_WIDTH / 2 - 100, LOGICAL_HEIGHT - 50, 200, 40, {63, 63, 63}, 0.3f, ALIGN_CENTER);
     buttons[3].text = "Continue"; // Set the text of the continue button to "Continue"
     buttons[3].action = BTN_START_GAME; // Set the action of the continue button to BTN_START_GAME, which will put the player into the game
     buttons[3].x = (LOGICAL_WIDTH / 2 - buttons[3].width / 2)-85; // Position the continue button in the middle of the screen

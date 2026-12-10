@@ -26,7 +26,23 @@ std::string ConvertNodeToString(LambdaNode* node) {
     return "";
 }
 
-void Cleanup() {
+void LambdaCleanup() {
     delete rootNode;
     rootNode = nullptr;
+}
+
+void TestStatement() {
+    // Create a variable x and a function x, and attach the variable as the function's child.
+    // Create a variable y and an application, then attach the function and y as its two children, in that order.
+    // Set root node to the application, and set currentStatementString from the printer.
+    LambdaNode* xVar = CreateNode(LAMBDA_VARIABLE, "x");
+    LambdaNode* xFunc = CreateNode(LAMBDA_FUNCTION, "x");
+    LambdaNode* yVar = CreateNode(LAMBDA_VARIABLE, "y");
+    LambdaNode* app = CreateNode(LAMBDA_APPLICATION, "");
+
+    xFunc->children[0] = xVar;
+    app->children[0] = xFunc;
+    app->children[1] = yVar;
+    rootNode = app;
+    currentStatementString = ConvertNodeToString(rootNode);
 }
