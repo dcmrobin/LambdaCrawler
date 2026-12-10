@@ -27,7 +27,13 @@ std::string ConvertNodeToString(LambdaNode* node) {
     } else if (node->type == LAMBDA_FUNCTION) {
         return "λ" + node->name + "." + (node->children[0] == nullptr ? "?" : ConvertNodeToString(node->children[0]));
     } else if (node->type == LAMBDA_APPLICATION) {
-        return "(" + (node->children[0] == nullptr ? "?" : node->children[0]->type == LAMBDA_FUNCTION ? "(" + ConvertNodeToString(node->children[0]) + ")" : ConvertNodeToString(node->children[0])) + " " + (node->children[1] == nullptr ? "?" : ConvertNodeToString(node->children[1])) + ")";
+        return "(" +
+            (node->children[0] == nullptr ? "?" :
+                node->children[0]->type == LAMBDA_FUNCTION ? "(" + ConvertNodeToString(node->children[0]) + ")" : 
+                    ConvertNodeToString(node->children[0])) + " " +
+                    (node->children[1] == nullptr ? "?" :
+                        ConvertNodeToString(node->children[1]))
+            + ")";
     }
 
     return "";
