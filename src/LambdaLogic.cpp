@@ -48,11 +48,11 @@ void TestStatement() {
     LambdaCleanup();
 
     LambdaNode* aNode = CreateNode(LAMBDA_APPLICATION, "");
-    LambdaNode* fNode = CreateNode(LAMBDA_FUNCTION, "y");
-    LambdaNode* vNode2 = CreateNode(LAMBDA_VARIABLE, "y");
-    LambdaNode* vNode = CreateNode(LAMBDA_VARIABLE, "x");
-    aNode->children[0] = vNode;
-    aNode->children[1] = fNode;
+    LambdaNode* vNode1 = CreateNode(LAMBDA_VARIABLE, "y");
+    LambdaNode* fNode = CreateNode(LAMBDA_FUNCTION, "x");
+    LambdaNode* vNode2 = CreateNode(LAMBDA_VARIABLE, "x");
+    aNode->children[0] = fNode;
+    aNode->children[1] = vNode1;
     fNode->children[0] = vNode2;
     rootNode = aNode;
     currentStatementString = ConvertNodeToString(rootNode);
