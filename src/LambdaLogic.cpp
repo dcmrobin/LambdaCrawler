@@ -7,6 +7,13 @@ LambdaNode* CreateNode(LambdaNodeType type, const std::string& name) {
     LambdaNode* node = new LambdaNode();
     node->type = type;
     node->name = name;
+
+    if (type == LAMBDA_FUNCTION) {
+        node->children.resize(1, nullptr);
+    } else if (type == LAMBDA_APPLICATION) {
+        node->children.resize(2, nullptr);
+    }
+
     return node;
 }
 
@@ -32,6 +39,8 @@ void LambdaCleanup() {
 }
 
 void TestStatement() {
+    LambdaCleanup();
+
     // Create a variable x and a function x, and attach the variable as the function's child.
     // Create a variable y and an application, then attach the function and y as its two children, in that order.
     // Set root node to the application, and set currentStatementString from the printer.
