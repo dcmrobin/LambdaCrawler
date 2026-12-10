@@ -4,5 +4,6 @@
 extern std::string currentStatementString;
 extern LambdaNode* rootNode;
 
-void GenerateLambdaStatement();
+LambdaNode* CreateNode(LambdaNodeType type, const std::string& name);
+std::string ConvertNodeToString(LambdaNode* node);
 void Cleanup();
