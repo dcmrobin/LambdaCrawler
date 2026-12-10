@@ -2,6 +2,7 @@
 
 std::string currentStatementString = "";
 LambdaNode* rootNode = {nullptr};
+std::vector<LambdaNode*> redexes;
 
 LambdaNode* CreateNode(LambdaNodeType type, const std::string& name) {
     LambdaNode* node = new LambdaNode();
@@ -15,6 +16,33 @@ LambdaNode* CreateNode(LambdaNodeType type, const std::string& name) {
     }
 
     return node;
+}
+
+LambdaNode* CloneNode(LambdaNode* node) {
+    if (node == nullptr) {
+        return nullptr;
+    }
+
+    LambdaNode* newNode = CreateNode(node->type, node->name);
+    for (LambdaNode* child : node->children) {
+        newNode->children.push_back(CloneNode(child));
+    }
+
+    return newNode;
+}
+
+void FindRedexes(LambdaNode* node) {
+    if (node == nullptr) {
+        redexes.clear();
+    }
+
+    if (node->type == LAMBDA_APPLICATION && node->children[0]->type == LAMBDA_FUNCTION) {
+        redexes.push_back(node);
+    }
+
+    for (LambdaNode* child : node->children) {
+        FindRedexes(child);
+    }
 }
 
 std::string ConvertNodeToString(LambdaNode* node) {
@@ -55,5 +83,6 @@ void TestStatement() {
     aNode->children[1] = vNode1;
     fNode->children[0] = vNode2;
     rootNode = aNode;
+    FindRedexes(rootNode);
     currentStatementString = ConvertNodeToString(rootNode);
 }
