@@ -2,7 +2,7 @@
 
 std::string currentStatementString = "";
 LambdaNode* rootNode = {nullptr};
-std::vector<LambdaNode*> redexes;
+std::vector<LambdaNode**> redexes;
 
 LambdaNode* CreateNode(LambdaNodeType type, const std::string& name) {
     LambdaNode* node = new LambdaNode();
@@ -24,25 +24,34 @@ LambdaNode* CloneNode(LambdaNode* node) {
     }
 
     LambdaNode* newNode = CreateNode(node->type, node->name);
-    for (LambdaNode* child : node->children) {
-        newNode->children.push_back(CloneNode(child));
+    if (node->type == LAMBDA_FUNCTION) {
+        newNode->children[0] = CloneNode(node->children[0]);
+    } else if (node->type == LAMBDA_APPLICATION) {
+        newNode->children[0] = CloneNode(node->children[0]);
+        newNode->children[1] = CloneNode(node->children[1]);
     }
-
+    
     return newNode;
 }
 
-void FindRedexes(LambdaNode* node) {
-    if (node == nullptr) {
-        redexes.clear();
+void FindRedex(LambdaNode** slot) {
+    if (slot == nullptr || *slot == nullptr) {
+        return;
     }
 
-    if (node->type == LAMBDA_APPLICATION && node->children[0]->type == LAMBDA_FUNCTION) {
-        redexes.push_back(node);
+    LambdaNode* node = *slot;
+    if (node->type == LAMBDA_APPLICATION && node->children[0] != nullptr && node->children[0]->type == LAMBDA_FUNCTION) {
+        redexes.push_back(slot); // If node is an application node with a function in its left child, it is a redex, and is added to the list.
     }
 
-    for (LambdaNode* child : node->children) {
-        FindRedexes(child);
+    for (int i = 0; i < (int)node->children.size(); i++) {
+        FindRedex(&node->children[i]);
     }
+}
+
+void FindRedexes() {
+    redexes.clear();
+    FindRedex(&rootNode);
 }
 
 std::string ConvertNodeToString(LambdaNode* node) {
@@ -70,19 +79,36 @@ std::string ConvertNodeToString(LambdaNode* node) {
 void LambdaCleanup() {
     delete rootNode;
     rootNode = nullptr;
+    redexes.clear();
 }
 
 void TestStatement() {
     LambdaCleanup();
 
-    LambdaNode* aNode = CreateNode(LAMBDA_APPLICATION, "");
+    /*LambdaNode* aNode = CreateNode(LAMBDA_APPLICATION, "");
     LambdaNode* vNode1 = CreateNode(LAMBDA_VARIABLE, "y");
     LambdaNode* fNode = CreateNode(LAMBDA_FUNCTION, "x");
     LambdaNode* vNode2 = CreateNode(LAMBDA_VARIABLE, "x");
     aNode->children[0] = fNode;
     aNode->children[1] = vNode1;
     fNode->children[0] = vNode2;
-    rootNode = aNode;
-    FindRedexes(rootNode);
+    rootNode = aNode;*/
+
+    LambdaNode* aNode1 = CreateNode(LAMBDA_APPLICATION, "");
+    LambdaNode* aNode2 = CreateNode(LAMBDA_APPLICATION, "");
+    LambdaNode* fNode1 = CreateNode(LAMBDA_FUNCTION, "x");
+    LambdaNode* fNode2 = CreateNode(LAMBDA_FUNCTION, "y");
+    LambdaNode* vNode1 = CreateNode(LAMBDA_VARIABLE, "x");
+    LambdaNode* vNode2 = CreateNode(LAMBDA_VARIABLE, "y");
+    LambdaNode* vNode3 = CreateNode(LAMBDA_VARIABLE, "z");
+    aNode1->children[0] = fNode1;
+    aNode1->children[1] = aNode2;
+    fNode1->children[0] = vNode1;
+    fNode2->children[0] = vNode2;
+    aNode2->children[0] = fNode2;
+    aNode2->children[1] = vNode3;
+    rootNode = aNode1;
+
+    FindRedexes();
     currentStatementString = ConvertNodeToString(rootNode);
 }
