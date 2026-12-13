@@ -82,6 +82,19 @@ LambdaNode* Substitute(LambdaNode* body, const std::string& name, LambdaNode* ar
     return nullptr;
 }
 
+void BetaReduce(LambdaNode** slot) {
+    if (slot == nullptr || *slot == nullptr) {
+        return;
+    }
+
+    LambdaNode* application = *slot;
+    LambdaNode* function = application->children[0];
+    LambdaNode* argument = application->children[1];
+    LambdaNode* result = Substitute(function->children[0], function->name, argument);
+    delete application;
+    *slot = result;
+}
+
 std::string ConvertNodeToString(LambdaNode* node) {
     if (node == nullptr) {
         return "";
@@ -113,16 +126,7 @@ void LambdaCleanup() {
 void TestStatement() {
     LambdaCleanup();
 
-    /*LambdaNode* aNode = CreateNode(LAMBDA_APPLICATION, "");
-    LambdaNode* vNode1 = CreateNode(LAMBDA_VARIABLE, "y");
-    LambdaNode* fNode = CreateNode(LAMBDA_FUNCTION, "x");
-    LambdaNode* vNode2 = CreateNode(LAMBDA_VARIABLE, "x");
-    aNode->children[0] = fNode;
-    aNode->children[1] = vNode1;
-    fNode->children[0] = vNode2;
-    rootNode = aNode;*/
-
-    /*LambdaNode* aNode1 = CreateNode(LAMBDA_APPLICATION, "");
+    LambdaNode* aNode1 = CreateNode(LAMBDA_APPLICATION, "");
     LambdaNode* aNode2 = CreateNode(LAMBDA_APPLICATION, "");
     LambdaNode* fNode1 = CreateNode(LAMBDA_FUNCTION, "x");
     LambdaNode* fNode2 = CreateNode(LAMBDA_FUNCTION, "y");
@@ -135,8 +139,12 @@ void TestStatement() {
     fNode2->children[0] = vNode2;
     aNode2->children[0] = fNode2;
     aNode2->children[1] = vNode3;
-    rootNode = aNode1;*/
+    rootNode = aNode1;
 
+    FindRedexes();
+    BetaReduce(redexes[1]);
+    FindRedexes();
+    BetaReduce(redexes[0]);
     FindRedexes();
     currentStatementString = ConvertNodeToString(rootNode);
 }

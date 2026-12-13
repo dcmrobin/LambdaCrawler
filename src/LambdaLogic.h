@@ -8,6 +8,7 @@ extern std::vector<LambdaNode**> redexes;
 LambdaNode* CreateNode(LambdaNodeType type, const std::string& name);
 LambdaNode* CloneNode(LambdaNode* node);
 void FindRedexes();
+void BetaReduce(LambdaNode** slot);
 std::string ConvertNodeToString(LambdaNode* node);
 void LambdaCleanup();
 void TestStatement();
