@@ -54,6 +54,31 @@ void FindRedexes() {
     FindRedex(&rootNode);
 }
 
+LambdaNode* Substitute(LambdaNode* body, const std::string& name, LambdaNode* argument) {
+    if (body == nullptr) {
+        return nullptr;
+    }
+
+    if (body->type == LAMBDA_VARIABLE) {
+        if (body->name == name) {
+            return CloneNode(argument);
+        } else {
+            return CloneNode(body);
+        }
+    } else if (body->type == LAMBDA_APPLICATION) {
+        LambdaNode* newApplication = CreateNode(body->type, body->name);
+        newApplication->children[0] = Substitute(body->children[0], name, argument);
+        newApplication->children[1] = Substitute(body->children[1], name, argument);
+        return newApplication;
+    } else if (body->type == LAMBDA_FUNCTION) {
+        LambdaNode* newFunction = CreateNode(body->type, body->name);
+        newFunction->children[0] = Substitute(body->children[0], name, argument);
+        return newFunction;
+    }
+
+    return nullptr;
+}
+
 std::string ConvertNodeToString(LambdaNode* node) {
     if (node == nullptr) {
         return "";
@@ -94,7 +119,7 @@ void TestStatement() {
     fNode->children[0] = vNode2;
     rootNode = aNode;*/
 
-    LambdaNode* aNode1 = CreateNode(LAMBDA_APPLICATION, "");
+    /*LambdaNode* aNode1 = CreateNode(LAMBDA_APPLICATION, "");
     LambdaNode* aNode2 = CreateNode(LAMBDA_APPLICATION, "");
     LambdaNode* fNode1 = CreateNode(LAMBDA_FUNCTION, "x");
     LambdaNode* fNode2 = CreateNode(LAMBDA_FUNCTION, "y");
@@ -107,7 +132,7 @@ void TestStatement() {
     fNode2->children[0] = vNode2;
     aNode2->children[0] = fNode2;
     aNode2->children[1] = vNode3;
-    rootNode = aNode1;
+    rootNode = aNode1;*/
 
     FindRedexes();
     currentStatementString = ConvertNodeToString(rootNode);
