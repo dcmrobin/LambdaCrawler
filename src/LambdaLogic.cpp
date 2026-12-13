@@ -71,6 +71,9 @@ LambdaNode* Substitute(LambdaNode* body, const std::string& name, LambdaNode* ar
         newApplication->children[1] = Substitute(body->children[1], name, argument);
         return newApplication;
     } else if (body->type == LAMBDA_FUNCTION) {
+        if (body->name == name){
+            return CloneNode(body);
+        }
         LambdaNode* newFunction = CreateNode(body->type, body->name);
         newFunction->children[0] = Substitute(body->children[0], name, argument);
         return newFunction;
