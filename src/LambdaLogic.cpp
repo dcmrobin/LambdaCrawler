@@ -3,6 +3,7 @@
 std::string currentStatementString = "";
 LambdaNode* rootNode = {nullptr};
 std::vector<LambdaNode**> redexes;
+int safeNameNum = 0;
 
 LambdaNode* CreateNode(LambdaNodeType type, const std::string& name) {
     LambdaNode* node = new LambdaNode();
@@ -54,6 +55,26 @@ void FindRedexes() {
     FindRedex(&rootNode);
 }
 
+bool IsFreeIn(const std::string& name, LambdaNode* node) {
+    if (node == nullptr) {
+        return false;
+    }
+
+    if (node->type == LAMBDA_VARIABLE) {
+        return node->name == name; // True if the variable's name is name
+    } else if (node->type == LAMBDA_APPLICATION) {
+        return IsFreeIn(name, node->children[0]) || IsFreeIn(name, node->children[1]); // True if name exists in either side of application
+    } else if (node->type == LAMBDA_FUNCTION) {
+        if (node->name == name) {
+            return false; // Function name is equal to name, it is shadowed
+        } else {
+            return IsFreeIn(name, node->children[0]); // Function name is not equal to name, check its body
+        }
+    }
+
+    return false;
+}
+
 LambdaNode* Substitute(LambdaNode* body, const std::string& name, LambdaNode* argument) {
     if (body == nullptr) {
         return nullptr;
@@ -71,12 +92,24 @@ LambdaNode* Substitute(LambdaNode* body, const std::string& name, LambdaNode* ar
         newApplication->children[1] = Substitute(body->children[1], name, argument);
         return newApplication;
     } else if (body->type == LAMBDA_FUNCTION) {
-        if (body->name == name){
+        if (body->name == name){ // Shadowing check
             return CloneNode(body);
         }
-        LambdaNode* newFunction = CreateNode(body->type, body->name);
-        newFunction->children[0] = Substitute(body->children[0], name, argument);
-        return newFunction;
+        if (!IsFreeIn(body->name, argument)) {
+            LambdaNode* newFunction = CreateNode(body->type, body->name);
+            newFunction->children[0] = Substitute(body->children[0], name, argument);
+            return newFunction;
+        } else {
+            std::string newName = body->name + std::to_string(safeNameNum);
+            safeNameNum++;
+            LambdaNode* newFunction = CreateNode(body->type, newName);
+            LambdaNode* newVariable = CreateNode(LAMBDA_VARIABLE, newName);
+            LambdaNode* renamedBody = Substitute(body->children[0], body->name, newVariable);
+            newFunction->children[0] = Substitute(renamedBody, name, argument);
+            delete renamedBody;
+            delete newVariable;
+            return newFunction;
+        }
     }
 
     return nullptr;
@@ -120,29 +153,24 @@ std::string ConvertNodeToString(LambdaNode* node) {
 void LambdaCleanup() {
     delete rootNode;
     rootNode = nullptr;
+    safeNameNum = 0;
     redexes.clear();
 }
 
 void TestStatement() {
     LambdaCleanup();
 
-    LambdaNode* aNode1 = CreateNode(LAMBDA_APPLICATION, "");
-    LambdaNode* aNode2 = CreateNode(LAMBDA_APPLICATION, "");
+    LambdaNode* aNode = CreateNode(LAMBDA_APPLICATION, "");
+    LambdaNode* yVar = CreateNode(LAMBDA_VARIABLE, "y");
+    LambdaNode* xVar = CreateNode(LAMBDA_VARIABLE, "x");
     LambdaNode* fNode1 = CreateNode(LAMBDA_FUNCTION, "x");
     LambdaNode* fNode2 = CreateNode(LAMBDA_FUNCTION, "y");
-    LambdaNode* vNode1 = CreateNode(LAMBDA_VARIABLE, "x");
-    LambdaNode* vNode2 = CreateNode(LAMBDA_VARIABLE, "y");
-    LambdaNode* vNode3 = CreateNode(LAMBDA_VARIABLE, "z");
-    aNode1->children[0] = fNode1;
-    aNode1->children[1] = aNode2;
-    fNode1->children[0] = vNode1;
-    fNode2->children[0] = vNode2;
-    aNode2->children[0] = fNode2;
-    aNode2->children[1] = vNode3;
-    rootNode = aNode1;
+    aNode->children[0] = fNode1;
+    aNode->children[1] = yVar;
+    fNode1->children[0] = fNode2;
+    fNode2->children[0] = xVar;
+    rootNode = aNode;
 
-    FindRedexes();
-    BetaReduce(redexes[1]);
     FindRedexes();
     BetaReduce(redexes[0]);
     FindRedexes();
