@@ -3,7 +3,9 @@
 std::string currentStatementString = "";
 LambdaNode* rootNode = {nullptr};
 std::vector<LambdaNode**> redexes;
+std::vector<char> possibleVarNames = {'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z'};
 int safeNameNum = 0;
+int maxDepth = 5;
 
 LambdaNode* CreateNode(LambdaNodeType type, const std::string& name) {
     LambdaNode* node = new LambdaNode();
@@ -157,22 +159,38 @@ void LambdaCleanup() {
     redexes.clear();
 }
 
-void TestStatement() {
+LambdaNode* GenerateNormalNeutral(std::vector<char> scope, int depth) {
+    if (depth <= 0) {
+        return CreateNode(LAMBDA_VARIABLE, std::string(1, scope[Random(0, (int)scope.size() - 1)]));
+    }
+    int rand = Random(0, 2);
+    // Function
+    if (rand == 0) {
+        char parameterName = possibleVarNames[Random(0, (int)possibleVarNames.size() - 1)];
+        scope.push_back(parameterName);
+        LambdaNode* lambda = CreateNode(LAMBDA_FUNCTION, std::string(1, parameterName));
+        lambda->children[0] = GenerateNormalNeutral(scope, depth - Random(1, 2));
+        return lambda;
+    } else if (rand == 1) { // Application
+        LambdaNode* application = CreateNode(LAMBDA_APPLICATION, "");
+        LambdaNode* var = CreateNode(LAMBDA_VARIABLE, std::string(1, scope[Random(0, (int)scope.size() - 1)]));
+        application->children[0] = var;
+        application->children[1] = GenerateNormalNeutral(scope, depth - Random(1, 2));
+        return application;
+    } else { // Variable
+        LambdaNode* var = CreateNode(LAMBDA_VARIABLE, std::string(1, scope[Random(0, (int)scope.size() - 1)]));
+        return var;
+    }
+    
+    return nullptr;
+}
+
+void GenerateRoot() {
     LambdaCleanup();
-
-    LambdaNode* aNode = CreateNode(LAMBDA_APPLICATION, "");
-    LambdaNode* yVar = CreateNode(LAMBDA_VARIABLE, "y");
-    LambdaNode* xVar = CreateNode(LAMBDA_VARIABLE, "x");
-    LambdaNode* fNode1 = CreateNode(LAMBDA_FUNCTION, "x");
-    LambdaNode* fNode2 = CreateNode(LAMBDA_FUNCTION, "y");
-    aNode->children[0] = fNode1;
-    aNode->children[1] = yVar;
-    fNode1->children[0] = fNode2;
-    fNode2->children[0] = xVar;
-    rootNode = aNode;
-
-    FindRedexes();
-    BetaReduce(redexes[0]);
+    char startingChar = possibleVarNames[Random(0, (int)possibleVarNames.size() - 1)];
+    LambdaNode* rootLambda = CreateNode(LAMBDA_FUNCTION, std::string(1, startingChar));
+    rootLambda->children[0] = GenerateNormalNeutral({startingChar}, maxDepth);
+    rootNode = rootLambda;
     FindRedexes();
     currentStatementString = ConvertNodeToString(rootNode);
 }

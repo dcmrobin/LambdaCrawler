@@ -271,7 +271,7 @@ void TriggerButtonAction(ButtonAction action) {
             std::exit(0); // Cleanly exit the application
             break;
         case BTN_SHOW_STATEMENT:
-            TestStatement(); // Generate a new statement to be simplified and store it in currentStatementString
+            GenerateRoot();
             gameState = STATE_SHOW_STATEMENT; // Change the gameState to show the statement that needs to be simplified in this run
             break;
         case BTN_START_GAME:
