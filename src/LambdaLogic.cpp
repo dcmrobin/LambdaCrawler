@@ -2,6 +2,7 @@
 
 std::string currentStatementString = "";
 LambdaNode* rootNode = {nullptr};
+LambdaNode* answerNode = {nullptr};
 std::vector<LambdaNode**> redexes;
 std::vector<LambdaSlotInfo> slots;
 std::vector<std::string> possibleVarNames = {"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"};
@@ -62,6 +63,22 @@ void FindSlot(LambdaNode** slot, std::vector<std::string> scope) {
 void FindSlots() {
     slots.clear();
     FindSlot(&rootNode, {});
+}
+
+void WrapIdentity() {
+    FindSlots();
+    int randIndex = Random(0, slots.size());
+    LambdaNode** slot = slots[randIndex].slot;
+    LambdaNode* original = *slot;
+    std::string name = original->name + std::to_string(safeNameNum);
+    safeNameNum++;
+    LambdaNode* applicationNode = CreateNode(LAMBDA_APPLICATION, "");
+    LambdaNode* functionNode = CreateNode(LAMBDA_FUNCTION, name);
+    LambdaNode* variableNode = CreateNode(LAMBDA_VARIABLE, name);
+    functionNode->children[0] = variableNode;
+    applicationNode->children[0] = functionNode;
+    applicationNode->children[1] = original;
+    *slot = applicationNode;
 }
 
 void FindRedex(LambdaNode** slot) {
@@ -181,6 +198,7 @@ std::string ConvertNodeToString(LambdaNode* node) {
 
 void LambdaCleanup() {
     delete rootNode;
+    delete answerNode;
     rootNode = nullptr;
     safeNameNum = 0;
     redexes.clear();
@@ -224,6 +242,7 @@ void GenerateRoot() {
     LambdaNode* rootLambda = CreateNode(LAMBDA_FUNCTION, startingChar);
     rootLambda->children[0] = GenerateNormalNeutral({startingChar}, maxDepth);
     rootNode = rootLambda;
-    FindSlots();
+    answerNode = rootNode;
+    WrapIdentity();
     currentStatementString = ConvertNodeToString(rootNode);
 }

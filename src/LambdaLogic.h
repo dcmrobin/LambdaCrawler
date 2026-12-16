@@ -3,6 +3,7 @@
 
 extern std::string currentStatementString;
 extern LambdaNode* rootNode;
+extern LambdaNode* answerNode;
 extern std::vector<LambdaNode**> redexes;
 extern std::vector<LambdaSlotInfo> slots;
 extern int maxDepth;
