@@ -3,7 +3,8 @@
 std::string currentStatementString = "";
 LambdaNode* rootNode = {nullptr};
 std::vector<LambdaNode**> redexes;
-std::vector<char> possibleVarNames = {'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z'};
+std::vector<LambdaSlotInfo> slots;
+std::vector<std::string> possibleVarNames = {"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"};
 int safeNameNum = 0;
 int maxDepth = 5;
 
@@ -35,6 +36,31 @@ LambdaNode* CloneNode(LambdaNode* node) {
     }
     
     return newNode;
+}
+
+void FindSlot(LambdaNode** slot, std::vector<std::string> scope) {
+    if (slot == nullptr || *slot == nullptr) {
+        return;
+    }
+
+    LambdaNode* node = *slot;
+    LambdaSlotInfo slotInfo = {};
+    slotInfo.slot = slot;
+    slotInfo.scope = scope;
+    std::vector<std::string> childScope = scope;
+    if (node->type == LAMBDA_FUNCTION) {
+        childScope.push_back(node->name);
+    }
+    slots.push_back(slotInfo);
+
+    for (int i = 0; i < (int)node->children.size(); i++) {
+        FindSlot(&node->children[i], childScope);
+    }
+}
+
+void FindSlots() {
+    slots.clear();
+    FindSlot(&rootNode, {});
 }
 
 void FindRedex(LambdaNode** slot) {
@@ -159,26 +185,31 @@ void LambdaCleanup() {
     redexes.clear();
 }
 
-LambdaNode* GenerateNormalNeutral(std::vector<char> scope, int depth) {
+LambdaNode* GenerateNormalNeutral(std::vector<std::string> scope, int depth) {
     if (depth <= 0) {
-        return CreateNode(LAMBDA_VARIABLE, std::string(1, scope[Random(0, (int)scope.size() - 1)]));
+        return CreateNode(LAMBDA_VARIABLE, scope[Random(0, (int)scope.size() - 1)]);
     }
     int rand = Random(0, 2);
     // Function
     if (rand == 0) {
-        char parameterName = possibleVarNames[Random(0, (int)possibleVarNames.size() - 1)];
+        std::string parameterName = possibleVarNames[Random(0, (int)possibleVarNames.size() - 1)];
+        if (std::find(scope.begin(), scope.end(), parameterName) != scope.end()) {
+            while (std::find(scope.begin(), scope.end(), parameterName) != scope.end()) {
+                parameterName = possibleVarNames[Random(0, (int)possibleVarNames.size() - 1)];
+            }
+        }
         scope.push_back(parameterName);
-        LambdaNode* lambda = CreateNode(LAMBDA_FUNCTION, std::string(1, parameterName));
+        LambdaNode* lambda = CreateNode(LAMBDA_FUNCTION, parameterName);
         lambda->children[0] = GenerateNormalNeutral(scope, depth - Random(1, 2));
         return lambda;
     } else if (rand == 1) { // Application
         LambdaNode* application = CreateNode(LAMBDA_APPLICATION, "");
-        LambdaNode* var = CreateNode(LAMBDA_VARIABLE, std::string(1, scope[Random(0, (int)scope.size() - 1)]));
+        LambdaNode* var = CreateNode(LAMBDA_VARIABLE, scope[Random(0, (int)scope.size() - 1)]);
         application->children[0] = var;
         application->children[1] = GenerateNormalNeutral(scope, depth - Random(1, 2));
         return application;
     } else { // Variable
-        LambdaNode* var = CreateNode(LAMBDA_VARIABLE, std::string(1, scope[Random(0, (int)scope.size() - 1)]));
+        LambdaNode* var = CreateNode(LAMBDA_VARIABLE, scope[Random(0, (int)scope.size() - 1)]);
         return var;
     }
     
@@ -187,10 +218,10 @@ LambdaNode* GenerateNormalNeutral(std::vector<char> scope, int depth) {
 
 void GenerateRoot() {
     LambdaCleanup();
-    char startingChar = possibleVarNames[Random(0, (int)possibleVarNames.size() - 1)];
-    LambdaNode* rootLambda = CreateNode(LAMBDA_FUNCTION, std::string(1, startingChar));
+    std::string startingChar = possibleVarNames[Random(0, (int)possibleVarNames.size() - 1)];
+    LambdaNode* rootLambda = CreateNode(LAMBDA_FUNCTION, startingChar);
     rootLambda->children[0] = GenerateNormalNeutral({startingChar}, maxDepth);
     rootNode = rootLambda;
-    FindRedexes();
+    FindSlots();
     currentStatementString = ConvertNodeToString(rootNode);
 }

@@ -193,3 +193,8 @@ struct LambdaNode {
     LambdaNode(const LambdaNode&) = delete;
     LambdaNode& operator=(const LambdaNode&) = delete;
 };
+
+struct LambdaSlotInfo {
+    LambdaNode** slot = nullptr;
+    std::vector<std::string> scope = {};
+};
