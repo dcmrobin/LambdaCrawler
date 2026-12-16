@@ -7,6 +7,7 @@ std::vector<LambdaSlotInfo> slots;
 std::vector<std::string> possibleVarNames = {"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"};
 int safeNameNum = 0;
 int maxDepth = 5;
+int renameTries = 50;
 
 LambdaNode* CreateNode(LambdaNodeType type, const std::string& name) {
     LambdaNode* node = new LambdaNode();
@@ -183,6 +184,7 @@ void LambdaCleanup() {
     rootNode = nullptr;
     safeNameNum = 0;
     redexes.clear();
+    slots.clear();
 }
 
 LambdaNode* GenerateNormalNeutral(std::vector<std::string> scope, int depth) {
@@ -193,11 +195,11 @@ LambdaNode* GenerateNormalNeutral(std::vector<std::string> scope, int depth) {
     // Function
     if (rand == 0) {
         std::string parameterName = possibleVarNames[Random(0, (int)possibleVarNames.size() - 1)];
-        if (std::find(scope.begin(), scope.end(), parameterName) != scope.end()) {
-            while (std::find(scope.begin(), scope.end(), parameterName) != scope.end()) {
-                parameterName = possibleVarNames[Random(0, (int)possibleVarNames.size() - 1)];
-            }
+        while (std::find(scope.begin(), scope.end(), parameterName) != scope.end() && renameTries > 0) {
+            renameTries--;
+            parameterName = possibleVarNames[Random(0, (int)possibleVarNames.size() - 1)];
         }
+        renameTries = 50;
         scope.push_back(parameterName);
         LambdaNode* lambda = CreateNode(LAMBDA_FUNCTION, parameterName);
         lambda->children[0] = GenerateNormalNeutral(scope, depth - Random(1, 2));
