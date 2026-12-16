@@ -67,10 +67,11 @@ void FindSlots() {
 
 void WrapIdentity() {
     FindSlots();
-    int randIndex = Random(0, slots.size());
+    if (slots.empty()) return;
+    int randIndex = Random(0, slots.size() - 1);
     LambdaNode** slot = slots[randIndex].slot;
     LambdaNode* original = *slot;
-    std::string name = original->name + std::to_string(safeNameNum);
+    std::string name = original->name == "" ? ("v" + std::to_string(safeNameNum)) : (original->name[0] + std::to_string(safeNameNum));
     safeNameNum++;
     LambdaNode* applicationNode = CreateNode(LAMBDA_APPLICATION, "");
     LambdaNode* functionNode = CreateNode(LAMBDA_FUNCTION, name);
@@ -146,7 +147,7 @@ LambdaNode* Substitute(LambdaNode* body, const std::string& name, LambdaNode* ar
             newFunction->children[0] = Substitute(body->children[0], name, argument);
             return newFunction;
         } else {
-            std::string newName = body->name + std::to_string(safeNameNum);
+            std::string newName = body->name[0] + std::to_string(safeNameNum);
             safeNameNum++;
             LambdaNode* newFunction = CreateNode(body->type, newName);
             LambdaNode* newVariable = CreateNode(LAMBDA_VARIABLE, newName);
@@ -199,6 +200,7 @@ std::string ConvertNodeToString(LambdaNode* node) {
 void LambdaCleanup() {
     delete rootNode;
     delete answerNode;
+    answerNode = nullptr;
     rootNode = nullptr;
     safeNameNum = 0;
     redexes.clear();
@@ -242,7 +244,10 @@ void GenerateRoot() {
     LambdaNode* rootLambda = CreateNode(LAMBDA_FUNCTION, startingChar);
     rootLambda->children[0] = GenerateNormalNeutral({startingChar}, maxDepth);
     rootNode = rootLambda;
-    answerNode = rootNode;
-    WrapIdentity();
+    answerNode = CloneNode(rootNode);
+    for (int i = 0; i < 3; i++) {
+        WrapIdentity();
+    }
+    FindRedexes();
     currentStatementString = ConvertNodeToString(rootNode);
 }
