@@ -10,6 +10,9 @@ extern int maxDepth;
 
 LambdaNode* CreateNode(LambdaNodeType type, const std::string& name);
 LambdaNode* CloneNode(LambdaNode* node);
+LambdaNode* GenerateNormalNeutral(std::vector<std::string> scope, int depth);
+void WrapIdentity();
+void FindSlots();
 void FindRedexes();
 void BetaReduce(LambdaNode** slot);
 std::string ConvertNodeToString(LambdaNode* node);

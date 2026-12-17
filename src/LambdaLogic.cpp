@@ -40,6 +40,46 @@ LambdaNode* CloneNode(LambdaNode* node) {
     return newNode;
 }
 
+LambdaNode* WrapNodeIdentity(LambdaNode* node) {
+    std::string name = possibleVarNames[Random(0, (int)possibleVarNames.size() - 1)] + std::to_string(safeNameNum);
+    safeNameNum++;
+    LambdaNode* applicationNode = CreateNode(LAMBDA_APPLICATION, "");
+    LambdaNode* functionNode = CreateNode(LAMBDA_FUNCTION, name);
+    LambdaNode* variableNode = CreateNode(LAMBDA_VARIABLE, name);
+    functionNode->children[0] = variableNode;
+    applicationNode->children[0] = functionNode;
+    applicationNode->children[1] = node;
+    return applicationNode;
+}
+
+void WrapDummy() {
+    FindSlots();
+    if (slots.empty()) return;
+    int randIndex = Random(0, (int)slots.size() - 1);
+    LambdaNode* A;
+    if (slots[randIndex].scope.empty()) {
+        std::string name = possibleVarNames[Random(0, (int)possibleVarNames.size() - 1)];
+        std::vector<std::string> aScope = {name};
+        A = CreateNode(LAMBDA_FUNCTION, name);
+        A->children[0] = GenerateNormalNeutral(aScope, maxDepth / 2);
+    } else {
+        A = GenerateNormalNeutral(slots[randIndex].scope, maxDepth / 2);
+    }
+    A = WrapNodeIdentity(A);
+    if (CoinFlip()) {A = WrapNodeIdentity(A);}
+    LambdaNode** slot = slots[randIndex].slot;
+    LambdaNode* original = *slot;
+    std::string v = possibleVarNames[Random(0, (int)possibleVarNames.size() - 1)] + std::to_string(safeNameNum);
+    safeNameNum++;
+    LambdaNode* func = CreateNode(LAMBDA_FUNCTION, v);
+    func->children[0] = original;
+    LambdaNode* app = CreateNode(LAMBDA_APPLICATION, "");
+    app->children[0] = func;
+    app->children[1] = A;
+    *slot = app;
+    FindRedexes();
+}
+
 void FindSlot(LambdaNode** slot, std::vector<std::string> scope) {
     if (slot == nullptr || *slot == nullptr) {
         return;
@@ -68,10 +108,10 @@ void FindSlots() {
 void WrapIdentity() {
     FindSlots();
     if (slots.empty()) return;
-    int randIndex = Random(0, slots.size() - 1);
+    int randIndex = Random(0, (int)slots.size() - 1);
     LambdaNode** slot = slots[randIndex].slot;
     LambdaNode* original = *slot;
-    std::string name = original->name == "" ? ("v" + std::to_string(safeNameNum)) : (original->name[0] + std::to_string(safeNameNum));
+    std::string name = original->name == "" ? (possibleVarNames[Random(0, (int)possibleVarNames.size() - 1)] + std::to_string(safeNameNum)) : (original->name[0] + std::to_string(safeNameNum));
     safeNameNum++;
     LambdaNode* applicationNode = CreateNode(LAMBDA_APPLICATION, "");
     LambdaNode* functionNode = CreateNode(LAMBDA_FUNCTION, name);
@@ -247,6 +287,9 @@ void GenerateRoot() {
     answerNode = CloneNode(rootNode);
     for (int i = 0; i < 3; i++) {
         WrapIdentity();
+    }
+    for (int i = 0; i < 2; i++) {
+        WrapDummy();
     }
     FindRedexes();
     currentStatementString = ConvertNodeToString(rootNode);

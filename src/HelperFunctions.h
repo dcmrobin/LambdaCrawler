@@ -30,6 +30,7 @@ extern TTF_Font* font;
 bool Intersects(Hitbox& current, Hitbox other);
 void UpdateKeyStates();
 void UpdateCamera();
+void SeedRandom(const std::string& seed_string);
 int Random(int min, int max);
 bool CoinFlip();
 bool IsKeyPressed(InputKey key, bool held);

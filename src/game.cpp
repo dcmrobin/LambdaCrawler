@@ -25,6 +25,7 @@ void game_setup() {
         cameraXF = cameraX = 0;
         cameraYF = cameraY = 0;
     }
+    //SeedRandom("hello");
     gameState = STATE_MENU;
 }
 
