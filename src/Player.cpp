@@ -4,6 +4,9 @@ Player player = {};
 
 Tile currentIntersectingTile = {ERR, {0, 0, 0, 0}, false, 0, 0};
 
+extern int cameraX;
+extern int cameraY;
+
 void HandlePlayerInput() {
     // Handle movement
     auto canMove = [](int newX, int newY) {
@@ -74,15 +77,19 @@ void HandlePlayerInput() {
     for (int x = 0; x < mapWidth; x++) {
         for (int y = 0; y < mapHeight; y++) {
             // Calculate distance between player and tile
-            int dx = (mapTiles[x][y].x + mapTiles[x][y].hitbox.x/2) - (player.x + player.hitbox.x/2);
-            int dy = (mapTiles[x][y].y + mapTiles[x][y].hitbox.y/2) - (player.y + player.hitbox.y/2);
+            int tileCenterX = mapTiles[x][y].x + mapTiles[x][y].width / 2;
+            int tileCenterY = mapTiles[x][y].y + mapTiles[x][y].height / 2;
+            int playerCenterX = player.x + player.hitbox.x + player.hitbox.width / 2;
+            int playerCenterY = player.y + player.hitbox.y + player.hitbox.height / 2;
+            int dx = tileCenterX - playerCenterX;
+            int dy = tileCenterY - playerCenterY;
             int distanceSq = dx*dx + dy*dy;
             
             if (distanceSq <= interactionRange*interactionRange) {
                 if (mapTiles[x][y].type == CHUTE_CLOSED || mapTiles[x][y].type == CHUTE_OPEN) {
-                    DrawText(defaultFont, mapTiles[x][y].type == CHUTE_CLOSED ? "[X] Open chute" : "[X] Close chute", player.x - 12, player.y - 8, {255, 255, 255, 255}, 0.2f, ALIGN_CENTER);
+                    DrawText(defaultFont, mapTiles[x][y].type == CHUTE_CLOSED ? "[X] Open chute" : "[X] Close chute", player.x - cameraX - 12, player.y - cameraY - 8, {255, 255, 255, 255}, 0.2f, ALIGN_CENTER);
                     if (mapTiles[x][y].type == CHUTE_OPEN) {
-                        DrawText(defaultFont, "[Enter] Enter chute", player.x - 12, player.y - 3, {255, 255, 255, 255}, 0.2f, ALIGN_CENTER);
+                        DrawText(defaultFont, "[Enter] Enter chute", player.x - cameraX - 12, player.y - cameraY - 3, {255, 255, 255, 255}, 0.2f, ALIGN_CENTER);
                         if (IsKeyPressed(KEY_ENTER, false)) {
                             // player has gone down the chute
                         }
@@ -94,7 +101,7 @@ void HandlePlayerInput() {
                         break; // Only interact with one chute at a time
                     }
                 } else if (mapTiles[x][y].type == TERMINAL) {
-                    DrawText(defaultFont, "[X] Terminal", player.x - 12, player.y - 8, {255, 255, 255, 255}, 0.2f, ALIGN_CENTER);
+                    DrawText(defaultFont, "[X] Terminal", player.x - cameraX + 5, player.y - cameraY + 10, {255, 255, 255, 255}, 0.2f, ALIGN_CENTER);
                     if (IsKeyPressed(KEY_X, false)) {
                         gameState = STATE_TERMINAL;
                     }

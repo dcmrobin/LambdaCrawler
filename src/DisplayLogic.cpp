@@ -60,8 +60,8 @@ void ShowStatement() {
 }
 
 void RenderTerminal() {
-    for (int i = 0; i < 3; i++) {
-        buttons[i].text = "null";
+    for (auto& button : buttons) {
+        button.text = "null";
     }
 }
 
