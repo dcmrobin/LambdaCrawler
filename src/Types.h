@@ -36,7 +36,8 @@ enum GameStates {
     STATE_MENU,
     STATE_RUN,
     STATE_SHOW_STATEMENT,
-    STATE_PAUSE
+    STATE_PAUSE,
+    STATE_TERMINAL,
 }; // Defining all possible game states
 
 extern GameStates gameState;
@@ -133,7 +134,8 @@ enum TileType {
     WALL,
     WALL_TOP,
     CHUTE_CLOSED,
-    CHUTE_OPEN
+    CHUTE_OPEN,
+    TERMINAL,
 };
 
 struct Tile {

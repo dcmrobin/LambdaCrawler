@@ -59,6 +59,12 @@ void ShowStatement() {
     buttons[3].active = true; // Activate the continue button so it can be pressed
 }
 
+void RenderTerminal() {
+    for (int i = 0; i < 3; i++) {
+        buttons[i].text = "null";
+    }
+}
+
 void RenderMap() {
     // Get player tile position
     extern int cameraX, cameraY;
@@ -98,6 +104,9 @@ void RenderMap() {
                     break;
                 case CHUTE_OPEN:
                     DrawSprite("tile_chute_open", drawX, drawY, mapTiles[x][y].width, mapTiles[x][y].height, mapTiles[x][y].brightness);
+                    break;
+                case TERMINAL:
+                    DrawSprite("tile_terminal", drawX, drawY, mapTiles[x][y].width, mapTiles[x][y].height, mapTiles[x][y].brightness);
                     break;
                 default:
                     DrawSprite("tile", drawX, drawY, mapTiles[x][y].width, mapTiles[x][y].height, mapTiles[x][y].brightness);
@@ -268,6 +277,9 @@ void DrawMinimap() {
                         break;
                     case CHUTE_OPEN:
                         FillRect(minimapX, minimapY, 1, 1, {chuteColour, chuteColour, chuteColour, 255});
+                        break;
+                    case TERMINAL:
+                        FillRect(minimapX, minimapY, 1, 1, {discovered ? 0 : 255, playerTile ? 255 : 0, playerTile ? 255 : 0, 255});
                         break;
                     default:
                         FillRect(minimapX, minimapY, 1, 1, {0, 0, 0, 255});

@@ -19,6 +19,7 @@ std::vector<Partition> mapPartitions;
 int currentLevel = 0;
 
 void GenerateMap() {
+    SeedRandom(currentStatementString); // Make map gen dependant on current statement
     // Reset mapTiles vector
     mapTiles.assign(mapWidth, std::vector<Tile>(mapHeight));
     mapPartitions.clear();
@@ -48,7 +49,7 @@ void GenerateMap() {
     Split(map, 0);
 
     // Remove some rooms to create a more open layout
-    int roomsToRemove = (int)(mapPartitions.size() / 2); // Always remove half of the rooms generated
+    int roomsToRemove = std::clamp((int)mapPartitions.size() - (int)redexes.size() * 2, 1, (int)mapPartitions.size());
     for (int i = 0; i < roomsToRemove; i++) {
         int randIndex = Random(0, (int)mapPartitions.size() - 1); // Find a random room to remove,
         mapPartitions.erase(mapPartitions.begin() + randIndex); // And remove it
@@ -114,6 +115,16 @@ void GenerateMap() {
                     mapTiles[x][y].type = WALL; // If it is, then change this tile to a wall variant tile, one that acts like a transition between walls and ground
                 }
             }
+        }
+    }
+
+    // Create terminal tiles in rooms equal to the number of redexes in the current statement
+    for (int i = 0; i < (int)redexes.size(); i++){
+        int cx = mapPartitions[i].x + mapPartitions[i].width / 2;
+        int cy = mapPartitions[i].y + mapPartitions[i].height / 2;
+        if (cx < mapWidth - 1 && cy < mapHeight - 1) { // Ensure it doesn't go out of bounds
+            mapTiles[cx][cy].solid = false;
+            mapTiles[cx][cy].type = TERMINAL;
         }
     }
 }

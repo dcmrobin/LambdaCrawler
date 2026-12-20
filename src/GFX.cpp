@@ -28,6 +28,7 @@ std::vector<std::string> sprite_names = {
     "tile_wall_top",
     "tile_chute_closed",
     "tile_chute_open",
+    "tile_terminal",
     "menu_splash",
     "title_sprite",
     "button",

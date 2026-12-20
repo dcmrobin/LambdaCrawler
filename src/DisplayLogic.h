@@ -4,6 +4,7 @@
 void RenderPlayer();
 void RenderEntities();
 void ShowStatement();
+void RenderTerminal();
 void RenderMap();
 void RenderMenu();
 void RenderButtons();

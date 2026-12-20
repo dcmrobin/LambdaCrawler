@@ -93,6 +93,11 @@ void HandlePlayerInput() {
                         ChangeTile(mapTiles[x][y].x, mapTiles[x][y].y, false, newType);
                         break; // Only interact with one chute at a time
                     }
+                } else if (mapTiles[x][y].type == TERMINAL) {
+                    DrawText(defaultFont, "[X] Terminal", player.x - 12, player.y - 8, {255, 255, 255, 255}, 0.2f, ALIGN_CENTER);
+                    if (IsKeyPressed(KEY_X, false)) {
+                        gameState = STATE_TERMINAL;
+                    }
                 }
             }
         }
