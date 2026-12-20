@@ -46,7 +46,7 @@ void UpdateGame() {
         UpdateButtons();
         UpdateSliders();
     } else if (gameState == STATE_SHOW_STATEMENT) {
-        ShowStatement();
+        UpdateButtons();
     }
 }
 
@@ -60,6 +60,9 @@ void RenderGame() {
         RenderMenu(); // Render the title screen menu, as the value of gameState is STATE_MENU on bootup
         RenderButtons(); // Render buttons on top of everything, as they won't need to be hidden by anything and nothing will be on top of them
         RenderSliders();
+    } else if (gameState == STATE_SHOW_STATEMENT) {
+        ShowStatement();
+        RenderButtons();
     }
 }
 

@@ -311,5 +311,5 @@ void GenerateRoot() {
     }
     FindRedexes();
     currentStatementString = ConvertNodeToString(rootNode);
-    SDL_SetClipboardText(currentStatementString.c_str());
+    //SDL_SetClipboardText(currentStatementString.c_str());
 }
