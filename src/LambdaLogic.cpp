@@ -122,24 +122,24 @@ void WrapIdentity() {
     *slot = applicationNode;
 }
 
-void FindRedex(LambdaNode** slot) {
+void FindRedex(LambdaNode** slot, std::vector<LambdaNode**>& out) {
     if (slot == nullptr || *slot == nullptr) {
         return;
     }
 
     LambdaNode* node = *slot;
     if (node->type == LAMBDA_APPLICATION && node->children[0] != nullptr && node->children[0]->type == LAMBDA_FUNCTION) {
-        redexes.push_back(slot); // If node is an application node with a function in its left child, it is a redex, and is added to the list.
+        out.push_back(slot); // If node is an application node with a function in its left child, it is a redex, and is added to the list.
     }
 
     for (int i = 0; i < (int)node->children.size(); i++) {
-        FindRedex(&node->children[i]);
+        FindRedex(&node->children[i], out);
     }
 }
 
 void FindRedexes() {
     redexes.clear();
-    FindRedex(&rootNode);
+    FindRedex(&rootNode, redexes);
 }
 
 bool IsFreeIn(const std::string& name, LambdaNode* node) {
@@ -276,6 +276,24 @@ LambdaNode* GenerateNormalNeutral(std::vector<std::string> scope, int depth) {
     }
     
     return nullptr;
+}
+
+int MinSteps(LambdaNode* node) {
+    std::vector<LambdaNode**> original;
+    FindRedex(&node, original);
+    if ((int)original.size() == 0) {
+        return 0;
+    }
+    int best = 10000;
+    for (int i = 0; i < (int)original.size(); i++) {
+        LambdaNode* clone = CloneNode(node);
+        std::vector<LambdaNode**> inClone;
+        FindRedex(&clone, inClone);
+        BetaReduce(inClone[i]);
+        best = std::min(best, MinSteps(clone));
+        delete clone;
+    }
+    return 1 + best;
 }
 
 void GenerateRoot() {
