@@ -39,6 +39,9 @@ void RenderPlayer() {
 void RenderEntities() {
     extern int cameraX, cameraY;
     for (auto& entity : entities) {
+        if (entity.currentHealth <= 0) {
+            return; // Entity is dead
+        }
         if (IsVisibleFromPosition((player.x + player.hitbox.x + player.hitbox.width / 2) / tileSize, (player.y + player.hitbox.y + player.hitbox.height / 2) / tileSize, entity.x / tileSize, entity.y / tileSize)) { // Only draw the entity if it is within the player's line of sight
             DrawSprite(entity.spriteName, entity.x - cameraX, entity.y - cameraY, entity.hitbox.width, entity.hitbox.height, CalculateBrightness(entity.x / tileSize, entity.y / tileSize, player.x / tileSize, player.y / tileSize, true));
         }
@@ -48,7 +51,7 @@ void RenderEntities() {
 void ShowStatement() {
     // Draw the current statement string in a text box above the button
     DrawTextBox(defaultFont, currentStatementString, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 - 50, 200, 40, {255, 255, 255}, 0.3f, ALIGN_CENTER);
-    DrawTextBox(defaultFont, "This is the lambda statement you are to reduce. Good luck.", LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2, 200, 40, {255, 255, 255}, 0.3f, ALIGN_CENTER);
+    DrawTextBox(defaultFont, "This is the lambda statement you are to simplify. Good luck.", LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2, 200, 40, {255, 255, 255}, 0.3f, ALIGN_CENTER);
     for (int i = 0; i < 3; i++) {
         buttons[i].text = "null";
     }
@@ -63,6 +66,20 @@ void RenderTerminal() {
     for (auto& button : buttons) {
         button.text = "null";
     }
+}
+
+void RenderDeathScreen() {
+    for (auto& button : buttons) {
+        button.text = "null";
+    }
+    DrawSprite("death_screen", 0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+    std::string causeOfDeath = "";
+    if (player.currentPower == 0) {
+        causeOfDeath = "INSUFFICIENT POWER";
+    } else if (player.currentHealth <= 0) {
+        causeOfDeath = "CORRUPTION";
+    }
+    DrawTextBox(defaultFont, "YOU DIED. CAUSE OF DEATH: " + causeOfDeath, LOGICAL_WIDTH/2, LOGICAL_HEIGHT/2, 100, 50, {255, 0, 0, 255}, 0.3, ALIGN_CENTER);
 }
 
 void RenderMap() {
@@ -279,7 +296,7 @@ void DrawMinimap() {
                         FillRect(minimapX, minimapY, 1, 1, {chuteColour, chuteColour, chuteColour, 255});
                         break;
                     case TERMINAL:
-                        FillRect(minimapX, minimapY, 1, 1, {discovered ? 0 : 255, playerTile ? 255 : 0, playerTile ? 255 : 0, 255});
+                        FillRect(minimapX, minimapY, 1, 1, {(Uint8)(discovered ? 0 : 255), (Uint8)(playerTile ? 255 : 0), (Uint8)(playerTile ? 255 : 0), 255});
                         break;
                     default:
                         FillRect(minimapX, minimapY, 1, 1, {0, 0, 0, 255});
@@ -294,6 +311,8 @@ void DrawPlayerStats() {
     FillRect(214, healthBarY - 1, 102, 12, {100, 100, 100, 255});
     FillRect(215, healthBarY, player.currentHealth, 10, {255, 0, 0, 255});
     DrawText(defaultFont, "HP:", 200, healthBarY, {255, 255, 255, 255}, 0.3, ALIGN_LEFT);
+    DrawSprite("battery", 285, healthBarY + 20, 16, 16, 1.0f);
+    DrawText(defaultFont, ": " + std::to_string(player.currentPower), 310, healthBarY + 25, {255, 255, 255, 255}, 0.3, ALIGN_RIGHT);
 }
 
 void RenderPlayerUI() {

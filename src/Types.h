@@ -38,6 +38,7 @@ enum GameStates {
     STATE_SHOW_STATEMENT,
     STATE_PAUSE,
     STATE_TERMINAL,
+    STATE_DEAD,
 }; // Defining all possible game states
 
 extern GameStates gameState;

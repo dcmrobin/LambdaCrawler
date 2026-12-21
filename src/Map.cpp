@@ -60,6 +60,7 @@ void GenerateMap() {
     Partition& spawnRoom = mapPartitions[randRoomIndex];
     player.x = spawnRoom.x * tileSize + (spawnRoom.width * tileSize) / 2 - player.hitbox.width / 2; // Center the player in the room
     player.y = spawnRoom.y * tileSize + (spawnRoom.height * tileSize) / 2 - player.hitbox.height / 2;
+    player.currentPower = MinSteps(rootNode);
 
     // Carve out all partitions (rooms) in the map of solid tiles
     for (auto& partition : mapPartitions) {

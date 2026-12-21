@@ -30,6 +30,7 @@ std::vector<std::string> sprite_names = {
     "tile_chute_open",
     "tile_terminal",
     "menu_splash",
+    "death_screen",
     "title_sprite",
     "button",
     "button_highlighted",
@@ -38,6 +39,7 @@ std::vector<std::string> sprite_names = {
     "exitButton_highlighted",
     "exitButton_pressed",
     "pi_idle",
+    "battery",
 };
 
 void Init(SDL_Renderer* ren) {

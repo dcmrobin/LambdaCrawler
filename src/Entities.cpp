@@ -23,6 +23,9 @@ PathNode GetNodeInList(PathNode node, const std::vector<PathNode>& list) {
 void UpdateEntities() {
     // A* pathfinding algorithm and movement for each entity
     for (Entity& entity : entities) {
+        if (entity.currentHealth <= 0) {
+            return; // Entity is dead
+        }
         // Only pathfind (chase) if near the player and is visible to them
         if (IsNearPosition(((player.x + player.hitbox.x + player.hitbox.width / 2) / tileSize), ((player.y + player.hitbox.y + player.hitbox.height / 2) / tileSize), entity.x / tileSize, entity.y / tileSize, entity.detectionRange)) { // If near player
             if (IsVisibleFromPosition(((player.x + player.hitbox.x + player.hitbox.width / 2) / tileSize), ((player.y + player.hitbox.y + player.hitbox.height / 2) / tileSize), entity.x / tileSize, entity.y / tileSize)) { // If visible to player
@@ -146,6 +149,17 @@ void UpdateEntities() {
                         entity.path.erase(entity.path.begin());
                     }
                 }
+            }
+        }
+
+        Hitbox entityHitbox = {entity.x + entity.hitbox.x, entity.y + entity.hitbox.y, entity.hitbox.width, entity.hitbox.height};
+
+        // Check if colliding with player
+        if (Intersects(entityHitbox, player.getWorldHitbox())) {
+            entity.currentHealth = 0;
+            player.currentHealth -= entity.damage;
+            if (player.currentHealth <= 0) {
+                gameState = STATE_DEAD;
             }
         }
     }
