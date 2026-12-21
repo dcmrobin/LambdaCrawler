@@ -16,6 +16,8 @@ struct Entity {
     std::vector<PathNode> openList = {};
     std::vector<PathNode> closedList = {};
     std::vector<PathNode> path = {};
+    int pathTargetX = -1;
+    int pathTargetY = -1;
 };
 
 extern std::vector<Entity> entities;

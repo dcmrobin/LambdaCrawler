@@ -40,7 +40,7 @@ void RenderEntities() {
     extern int cameraX, cameraY;
     for (auto& entity : entities) {
         if (entity.currentHealth <= 0) {
-            return; // Entity is dead
+            continue; // Entity is dead
         }
         if (IsVisibleFromPosition((player.x + player.hitbox.x + player.hitbox.width / 2) / tileSize, (player.y + player.hitbox.y + player.hitbox.height / 2) / tileSize, entity.x / tileSize, entity.y / tileSize)) { // Only draw the entity if it is within the player's line of sight
             DrawSprite(entity.spriteName, entity.x - cameraX, entity.y - cameraY, entity.hitbox.width, entity.hitbox.height, CalculateBrightness(entity.x / tileSize, entity.y / tileSize, player.x / tileSize, player.y / tileSize, true));
