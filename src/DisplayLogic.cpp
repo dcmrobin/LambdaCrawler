@@ -68,9 +68,24 @@ void RenderTerminal() {
     }
     DrawSprite("terminal_screen", 0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
     DrawText(defaultFont, "RDX-TERMINAL_" + std::to_string(currentTerminal.tile.x) + std::to_string(currentTerminal.tile.y), LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 - 70, {106, 190, 48}, 0.6f, ALIGN_CENTER);
-    DrawTextBox(defaultFont, currentStatementString, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 - 50, 200, 40, {106, 190, 48}, 0.3f, ALIGN_CENTER);
     LambdaNode* redex = *redexes[currentTerminal.redexIndex];
-    buttons[3].text = "REDUCE: " + ConvertNodeToString(redex).substr(0, 7) + " ...";
+    std::string redexString = ConvertNodeToString(redex);
+    std::string beforeRedex = currentStatementString.substr(0, currentStatementString.find(redexString));
+    std::string atRedex = currentStatementString.substr(beforeRedex.length(), redexString.length());
+    std::string afterRedex = currentStatementString.substr(beforeRedex.length() + atRedex.length(), currentStatementString.length());
+    DrawColoredText(
+        defaultFont,
+        {
+            {beforeRedex + " ", {106, 190, 48}},
+            {atRedex, {255, 0, 0}},
+            {" " + afterRedex, {106, 190, 48}}
+        },
+        LOGICAL_WIDTH / 2,
+        LOGICAL_HEIGHT / 2 - 50,
+        0.2f,
+        ALIGN_CENTER
+    );
+    buttons[3].text = "REDUCE";
     buttons[3].action = BTN_TERMINAL_REDUCE;
     buttons[3].x = (LOGICAL_WIDTH / 2 - buttons[3].width / 2);
     buttons[3].y = (LOGICAL_HEIGHT / 2) + 20;

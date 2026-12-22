@@ -262,6 +262,37 @@ void DrawText(const std::string& font_name, const std::string& text, int x, int 
     SDL_DestroyTexture(texture);
 }
 
+void DrawColoredText(const std::string& font_name, const std::vector<ColoredTextSpan>& spans, int x, int y, float scale, TextAlignment alignment) {
+    auto it = fonts.find(font_name);
+    if (it == fonts.end()) return;
+
+    int totalWidth = 0;
+    int maximumHeight = 0;
+    for (const ColoredTextSpan& span : spans) {
+        int width = 0;
+        int height = 0;
+        TTF_SizeUTF8(it->second, span.text.c_str(), &width, &height);
+        totalWidth += static_cast<int>(width * scale);
+        maximumHeight = std::max(maximumHeight, static_cast<int>(height * scale));
+    }
+
+    int cursorX = x;
+    if (alignment == ALIGN_CENTER) {
+        cursorX -= totalWidth / 2;
+        y -= maximumHeight / 2;
+    } else if (alignment == ALIGN_RIGHT) {
+        cursorX -= totalWidth;
+    }
+
+    for (const ColoredTextSpan& span : spans) {
+        DrawText(font_name, span.text, cursorX, y, span.color, scale, ALIGN_LEFT);
+
+        int width = 0;
+        TTF_SizeUTF8(it->second, span.text.c_str(), &width, nullptr);
+        cursorX += static_cast<int>(width * scale);
+    }
+}
+
 // function to draw a text box with text wrapped inside it:
 void DrawTextBox(const std::string& font_name, const std::string& text, int x, int y, int box_width, int box_height, SDL_Color color, float scale, TextAlignment alignment) {
     auto it = fonts.find(font_name);

@@ -272,6 +272,7 @@ void TriggerButtonAction(ButtonAction action) {
             break;
         case BTN_SHOW_STATEMENT:
             GenerateRoot();
+            player.currentHealth = player.maxHealth;
             player.currentPower = MinSteps(rootNode);
             gameState = STATE_SHOW_STATEMENT; // Change the gameState to show the statement that needs to be simplified in this run
             break;
