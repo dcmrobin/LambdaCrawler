@@ -20,6 +20,19 @@ struct Entity {
     int pathTargetY = -1;
 };
 
+enum ProjectileType {
+    INT_CAST,
+};
+
+struct Projectile {
+    std::string spriteName = "player_projectile_int";
+    ProjectileType type = INT_CAST;
+    int x = 0;
+    int y = 0;
+};
+
 extern std::vector<Entity> entities;
+extern std::vector<Projectile> projectiles;
 
 void UpdateEntities();
+void UpdateProjectiles();

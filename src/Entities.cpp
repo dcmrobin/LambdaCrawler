@@ -1,6 +1,7 @@
 #include "Entities.h"
 
 std::vector<Entity> entities = {};
+std::vector<Projectile> projectiles = {};
 
 bool PathNodeInList(PathNode node, const std::vector<PathNode>& list) {
     for (auto& listNode : list) {
