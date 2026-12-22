@@ -69,7 +69,8 @@ void RenderTerminal() {
     DrawSprite("terminal_screen", 0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
     DrawText(defaultFont, "RDX-TERMINAL_" + std::to_string(currentTerminal.tile.x) + std::to_string(currentTerminal.tile.y), LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 - 70, {106, 190, 48}, 0.6f, ALIGN_CENTER);
     DrawTextBox(defaultFont, currentStatementString, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 - 50, 200, 40, {106, 190, 48}, 0.3f, ALIGN_CENTER);
-    buttons[3].text = "temp";
+    LambdaNode* redex = *redexes[currentTerminal.redexIndex];
+    buttons[3].text = "REDUCE: " + ConvertNodeToString(redex);
     buttons[3].action = BTN_TERMINAL_REDUCE;
     buttons[3].x = (LOGICAL_WIDTH / 2 - buttons[3].width / 2);
     buttons[3].y = (LOGICAL_HEIGHT / 2) + 20;
