@@ -104,7 +104,7 @@ void HandlePlayerInput() {
                     DrawText(defaultFont, "[X] Terminal", player.x - cameraX + 5, player.y - cameraY + 10, {255, 255, 255, 255}, 0.2f, ALIGN_CENTER);
                     if (IsKeyPressed(KEY_X, false)) {
                         gameState = STATE_TERMINAL;
-                        currentTerminal = mapTiles[x][y];
+                        currentTerminal = GetTerminal(x, y);
                     }
                 }
             }
@@ -114,4 +114,15 @@ void HandlePlayerInput() {
     if (IsKeyPressed(KEY_Z, false)) {
         // Perform action Z
     }
+}
+
+Terminal GetTerminal(int x, int y) {
+    Tile targetTile = mapTiles[x][y];
+    Terminal t;
+    for (int i = 0; i < (int)terminals.size(); i++) {
+        if (terminals[i].tile.x == targetTile.x && terminals[i].tile.y == targetTile.y) {
+            t = terminals[i];
+        }
+    }
+    return t;
 }

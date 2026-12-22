@@ -13,8 +13,8 @@ int minimapOffset = 0;
 
 // Define the mapTiles vector
 std::vector<std::vector<Tile>> mapTiles;
-std::vector<Tile> terminals;
-Tile currentTerminal;
+std::vector<Terminal> terminals;
+Terminal currentTerminal;
 Partition map = {mapWidth, mapHeight, 0, 0};
 std::vector<Partition> mapPartitions;
 
@@ -63,7 +63,6 @@ void GenerateMap() {
     Partition& spawnRoom = mapPartitions[randRoomIndex];
     player.x = spawnRoom.x * tileSize + (spawnRoom.width * tileSize) / 2 - player.hitbox.width / 2; // Center the player in the room
     player.y = spawnRoom.y * tileSize + (spawnRoom.height * tileSize) / 2 - player.hitbox.height / 2;
-    player.currentPower = MinSteps(rootNode);
 
     // Carve out all partitions (rooms) in the map of solid tiles
     for (auto& partition : mapPartitions) {
@@ -129,7 +128,10 @@ void GenerateMap() {
         if (cx < mapWidth - 1 && cy < mapHeight - 1) { // Ensure it doesn't go out of bounds
             mapTiles[cx][cy].solid = false;
             mapTiles[cx][cy].type = TERMINAL;
-            terminals.push_back(mapTiles[cx][cy]);
+            Terminal terminal;
+            terminal.redexIndex = i;
+            terminal.tile = mapTiles[cx][cy];
+            terminals.push_back(terminal);
         }
     }
 }

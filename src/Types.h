@@ -63,7 +63,9 @@ enum ButtonAction {
     BTN_SAVE_SETTINGS,
     BTN_APPLY_SETTINGS,
     BTN_TOGGLE_MINIMAP,
-    BTN_SHOW_STATEMENT
+    BTN_SHOW_STATEMENT,
+    BTN_TERMINAL_REDUCE,
+    BTN_TERMINAL_EXIT
 }; // Defining all possible button actions
 
 struct Button {
@@ -148,6 +150,11 @@ struct Tile {
     int x;
     int y;
     float brightness = 0.0f;
+};
+
+struct Terminal {
+    Tile tile;
+    int redexIndex;
 };
 
 struct Partition {

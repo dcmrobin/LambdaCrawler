@@ -24,3 +24,4 @@ extern Player player;
 extern Tile currentIntersectingTile;
 
 void HandlePlayerInput();
+Terminal GetTerminal(int x, int y);

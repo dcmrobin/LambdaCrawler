@@ -272,6 +272,7 @@ void TriggerButtonAction(ButtonAction action) {
             break;
         case BTN_SHOW_STATEMENT:
             GenerateRoot();
+            player.currentPower = MinSteps(rootNode);
             gameState = STATE_SHOW_STATEMENT; // Change the gameState to show the statement that needs to be simplified in this run
             break;
         case BTN_START_GAME:
@@ -383,6 +384,28 @@ void TriggerButtonAction(ButtonAction action) {
             break;
         case BTN_TOGGLE_MINIMAP:
             minimapOffset = (minimapOffset == 0) ? -mapWidth : 0; // Toggle the minimap offset between 0 and -100 to show/hide the minimap
+            break;
+        case BTN_TERMINAL_EXIT:
+            for (auto &button : buttons) {
+                button.text = "null";
+            }
+            gameState = STATE_RUN;
+            break;
+        case BTN_TERMINAL_REDUCE:
+            for (auto &button : buttons) {
+                button.text = "null";
+            }
+            gameState = STATE_RUN;
+            BetaReduce(redexes[currentTerminal.redexIndex]);
+            FindRedexes();
+            player.currentPower--;
+            if (player.currentPower <= 0 && (int)redexes.size() > 0) {
+                gameState = STATE_DEAD;
+            }
+            currentStatementString = ConvertNodeToString(rootNode);
+            GenerateMap();
+            SpawnEntities();
+            currentLevel++;
             break;
         default:
             return;
