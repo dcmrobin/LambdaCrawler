@@ -31,6 +31,7 @@ std::vector<std::string> sprite_names = {
     "tile_terminal",
     "menu_splash",
     "death_screen",
+    "terminal_screen",
     "title_sprite",
     "button",
     "button_highlighted",

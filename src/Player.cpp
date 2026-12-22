@@ -104,6 +104,7 @@ void HandlePlayerInput() {
                     DrawText(defaultFont, "[X] Terminal", player.x - cameraX + 5, player.y - cameraY + 10, {255, 255, 255, 255}, 0.2f, ALIGN_CENTER);
                     if (IsKeyPressed(KEY_X, false)) {
                         gameState = STATE_TERMINAL;
+                        currentTerminal = mapTiles[x][y];
                     }
                 }
             }

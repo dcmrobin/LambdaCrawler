@@ -13,6 +13,8 @@ int minimapOffset = 0;
 
 // Define the mapTiles vector
 std::vector<std::vector<Tile>> mapTiles;
+std::vector<Tile> terminals;
+Tile currentTerminal;
 Partition map = {mapWidth, mapHeight, 0, 0};
 std::vector<Partition> mapPartitions;
 
@@ -20,6 +22,7 @@ int currentLevel = 0;
 
 void GenerateMap() {
     SeedRandom(currentStatementString); // Make map gen dependant on current statement
+    terminals.clear();
     // Reset mapTiles vector
     mapTiles.assign(mapWidth, std::vector<Tile>(mapHeight));
     mapPartitions.clear();
@@ -126,6 +129,7 @@ void GenerateMap() {
         if (cx < mapWidth - 1 && cy < mapHeight - 1) { // Ensure it doesn't go out of bounds
             mapTiles[cx][cy].solid = false;
             mapTiles[cx][cy].type = TERMINAL;
+            terminals.push_back(mapTiles[cx][cy]);
         }
     }
 }
