@@ -32,6 +32,8 @@ void HandlePlayerInput() {
     if (IsKeyPressed(KEY_UP, true)) {
         int newY = player.y - player.speed;
         player.dy = -1;
+        player.prevDY = player.dy;
+        player.prevDX = 0;
         player.moving = true;
         if (canMove(player.x, newY)) {
             player.y = newY;
@@ -40,6 +42,8 @@ void HandlePlayerInput() {
     if (IsKeyPressed(KEY_DOWN, true)) {
         int newY = player.y + player.speed;
         player.dy = 1;
+        player.prevDY = player.dy;
+        player.prevDX = 0;
         player.moving = true;
         if (canMove(player.x, newY)) {
             player.y = newY;
@@ -49,6 +53,8 @@ void HandlePlayerInput() {
         int newX = player.x - player.speed;
         player.dx = -1;
         player.dy = 0;
+        player.prevDY = player.dy;
+        player.prevDX = player.dx;
         player.moving = true;
         if (canMove(newX, player.y)) {
             player.x = newX;
@@ -58,19 +64,31 @@ void HandlePlayerInput() {
         int newX = player.x + player.speed;
         player.dx = 1;
         player.dy = 0;
+        player.prevDY = player.dy;
+        player.prevDX = player.dx;
         player.moving = true;
         if (canMove(newX, player.y)) {
             player.x = newX;
         }
     }
-    if (IsKeyPressed(KEY_RIGHT, true) && IsKeyPressed(KEY_UP, true)) { player.dy = -1; player.dx = 1;}
-    if (IsKeyPressed(KEY_RIGHT, true) && IsKeyPressed(KEY_DOWN, true)) { player.dy = 1; player.dx = 1;}
-    if (IsKeyPressed(KEY_LEFT, true) && IsKeyPressed(KEY_UP, true)) { player.dy = -1; player.dx = -1;}
-    if (IsKeyPressed(KEY_LEFT, true) && IsKeyPressed(KEY_DOWN, true)) { player.dy = 1; player.dx = -1;}
+    if (IsKeyPressed(KEY_RIGHT, true) && IsKeyPressed(KEY_UP, true)) { player.dy = -1; player.dx = 1;player.prevDY = player.dy;player.prevDX = player.dx;}
+    if (IsKeyPressed(KEY_RIGHT, true) && IsKeyPressed(KEY_DOWN, true)) { player.dy = 1; player.dx = 1;player.prevDY = player.dy;player.prevDX = player.dx;}
+    if (IsKeyPressed(KEY_LEFT, true) && IsKeyPressed(KEY_UP, true)) { player.dy = -1; player.dx = -1;player.prevDY = player.dy;player.prevDX = player.dx;}
+    if (IsKeyPressed(KEY_LEFT, true) && IsKeyPressed(KEY_DOWN, true)) { player.dy = 1; player.dx = -1;player.prevDY = player.dy;player.prevDX = player.dx;}
     if (!IsKeyPressed(KEY_UP, true) && !IsKeyPressed(KEY_DOWN, true) && !IsKeyPressed(KEY_LEFT, true) && !IsKeyPressed(KEY_RIGHT, true)) {
         player.moving = false;
         player.dx = 0;
         player.dy = 0;
+    }
+
+    if (IsKeyPressed(KEY_X, false)) {
+        Projectile projectile;
+        projectile.type = INT_CAST;
+        projectile.x = player.x;
+        projectile.y = player.y + 15;
+        projectile.dx = player.prevDX;
+        projectile.dy = player.prevDY;
+        projectiles.push_back(projectile);
     }
 
     const int interactionRange = 24; // pixels
@@ -106,16 +124,6 @@ void HandlePlayerInput() {
                         gameState = STATE_TERMINAL;
                         currentTerminal = GetTerminal(x, y);
                     }
-                }
-            } else {
-                if (IsKeyPressed(KEY_X, false)) {
-                    Projectile projectile;
-                    projectile.type = INT_CAST;
-                    projectile.x = player.x;
-                    projectile.y = player.y;
-                    projectile.dx = player.dx;
-                    projectile.dy = player.dy;
-                    projectiles.push_back(projectile);
                 }
             }
         }

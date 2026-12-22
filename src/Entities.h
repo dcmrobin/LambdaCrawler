@@ -31,8 +31,9 @@ struct Projectile {
     int y = 0;
     int dx = 0;
     int dy = 0;
+    int speed = 3;
     int lifetime = 100;
-    Hitbox hitbox = {0, 0, 32, 16};
+    Hitbox hitbox = {0, 0, 16, 8};
 };
 
 extern std::vector<Entity> entities;

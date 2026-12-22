@@ -40,6 +40,7 @@ void UpdateGame() {
         UpdateKeyStates();
         HandlePlayerInput();
         UpdateEntities();
+        UpdateProjectiles();
         UpdateCamera();
     } else if (gameState == STATE_MENU) {
         UpdateMenu();

@@ -6,6 +6,8 @@ struct Player {
     int y = 40;
     int dx = 0;
     int dy = 1;
+    int prevDX = 0;
+    int prevDY = 1;
     bool moving = false;
     std::string spriteName = "player_idle";
     int speed = 1;

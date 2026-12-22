@@ -30,10 +30,7 @@ void UpdateEntities() {
         // Only pathfind (chase) if near the player and is visible to them
         int playerTileX = (player.x + player.hitbox.x + player.hitbox.width / 2) / tileSize;
         int playerTileY = (player.y + player.hitbox.y + player.hitbox.height / 2) / tileSize;
-        if (IsNearPosition(playerTileX, playerTileY, entity.x / tileSize, entity.y / tileSize, entity.detectionRange)) { // If near player
-            if (entity.name == "3") {
-                return;
-            }
+        if (entity.name != "3" && IsNearPosition(playerTileX, playerTileY, entity.x / tileSize, entity.y / tileSize, entity.detectionRange)) { // If near player
             if (IsVisibleFromPosition(playerTileX, playerTileY, entity.x / tileSize, entity.y / tileSize)) { // If visible to player
                 if (entity.path.empty() || playerTileX != entity.pathTargetX || playerTileY != entity.pathTargetY) {
                     entity.pathTargetX = playerTileX;
@@ -172,10 +169,10 @@ void UpdateEntities() {
             }
         }
 
-        for (Projectile p : projectiles) {
-            Hitbox pHitbox = {p.x + p.hitbox.x, p.y + p.hitbox.y, p.hitbox.width, p.hitbox.height};
+        for (int i = 0; i < (int)projectiles.size(); i++) {
+            Hitbox pHitbox = {projectiles[i].x + projectiles[i].hitbox.x, projectiles[i].y + projectiles[i].hitbox.y, projectiles[i].hitbox.width, projectiles[i].hitbox.height};
             if (Intersects(entityHitbox, pHitbox)) {
-                switch (p.type) {
+                switch (projectiles[i].type) {
                     case INT_CAST:
                         if (entity.name == "pi") {
                             entity.name = "3";
@@ -185,23 +182,24 @@ void UpdateEntities() {
                     default:
                         break;
                 }
-                p.lifetime = 0;
+                projectiles[i].lifetime = 0;
             }
         }
     }
 }
 
 void UpdateProjectiles() {
-    for (Projectile& projectile : projectiles) {
-        for (auto it = projectiles.begin(); it != projectiles.end(); ) {
-            if (it->lifetime <= 0) {
-                it = projectiles.erase(it);
-            } else {
-                ++it;
-            }
+    for (int i = 0; i < (int)projectiles.size(); i++) {
+        if (projectiles[i].lifetime <= 0 ||
+            projectiles[i].x >= mapWidth * tileSize || projectiles[i].y >= mapHeight * tileSize || projectiles[i].x == 0 || projectiles[i].y == 0) {
+            projectiles.erase(projectiles.begin() + i);
         }
-        projectile.x += projectile.dx;
-        projectile.y += projectile.dy;
-        projectile.lifetime--;
+        if (mapTiles[std::round(projectiles[i].x / tileSize)][std::round(projectiles[i].y / tileSize)].type == WALL_TOP ||
+            mapTiles[std::round(projectiles[i].x / tileSize)][std::round(projectiles[i].y / tileSize)].type == WALL_TOP) {
+            projectiles[i].lifetime = 0;
+        }
+        projectiles[i].x += projectiles[i].dx * projectiles[i].speed;
+        projectiles[i].y += projectiles[i].dy * projectiles[i].speed;
+        projectiles[i].lifetime--;
     }
 }
