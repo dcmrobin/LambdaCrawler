@@ -29,6 +29,10 @@ struct Projectile {
     ProjectileType type = INT_CAST;
     int x = 0;
     int y = 0;
+    int dx = 0;
+    int dy = 0;
+    int lifetime = 100;
+    Hitbox hitbox = {0, 0, 32, 16};
 };
 
 extern std::vector<Entity> entities;

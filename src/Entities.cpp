@@ -31,6 +31,9 @@ void UpdateEntities() {
         int playerTileX = (player.x + player.hitbox.x + player.hitbox.width / 2) / tileSize;
         int playerTileY = (player.y + player.hitbox.y + player.hitbox.height / 2) / tileSize;
         if (IsNearPosition(playerTileX, playerTileY, entity.x / tileSize, entity.y / tileSize, entity.detectionRange)) { // If near player
+            if (entity.name == "3") {
+                return;
+            }
             if (IsVisibleFromPosition(playerTileX, playerTileY, entity.x / tileSize, entity.y / tileSize)) { // If visible to player
                 if (entity.path.empty() || playerTileX != entity.pathTargetX || playerTileY != entity.pathTargetY) {
                     entity.pathTargetX = playerTileX;
@@ -168,5 +171,37 @@ void UpdateEntities() {
                 gameState = STATE_DEAD;
             }
         }
+
+        for (Projectile p : projectiles) {
+            Hitbox pHitbox = {p.x + p.hitbox.x, p.y + p.hitbox.y, p.hitbox.width, p.hitbox.height};
+            if (Intersects(entityHitbox, pHitbox)) {
+                switch (p.type) {
+                    case INT_CAST:
+                        if (entity.name == "pi") {
+                            entity.name = "3";
+                            entity.spriteName = "3";
+                        }
+                        break;
+                    default:
+                        break;
+                }
+                p.lifetime = 0;
+            }
+        }
+    }
+}
+
+void UpdateProjectiles() {
+    for (Projectile& projectile : projectiles) {
+        for (auto it = projectiles.begin(); it != projectiles.end(); ) {
+            if (it->lifetime <= 0) {
+                it = projectiles.erase(it);
+            } else {
+                ++it;
+            }
+        }
+        projectile.x += projectile.dx;
+        projectile.y += projectile.dy;
+        projectile.lifetime--;
     }
 }

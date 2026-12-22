@@ -40,8 +40,9 @@ std::vector<std::string> sprite_names = {
     "exitButton_highlighted",
     "exitButton_pressed",
     "pi_idle",
+    "3",
     "battery",
-    "player_projectile"
+    "player_projectile_int"
 };
 
 void Init(SDL_Renderer* ren) {

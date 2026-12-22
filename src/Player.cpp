@@ -107,6 +107,16 @@ void HandlePlayerInput() {
                         currentTerminal = GetTerminal(x, y);
                     }
                 }
+            } else {
+                if (IsKeyPressed(KEY_X, false)) {
+                    Projectile projectile;
+                    projectile.type = INT_CAST;
+                    projectile.x = player.x;
+                    projectile.y = player.y;
+                    projectile.dx = player.dx;
+                    projectile.dy = player.dy;
+                    projectiles.push_back(projectile);
+                }
             }
         }
     }

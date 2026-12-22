@@ -48,6 +48,16 @@ void RenderEntities() {
     }
 }
 
+void RenderProjectiles() {
+    extern int cameraX, cameraY;
+    for (auto& projectile : projectiles) {
+        if (projectile.lifetime <= 0) {
+            continue;
+        }
+        DrawSprite(projectile.spriteName, projectile.x - cameraX, projectile.y - cameraY, projectile.hitbox.width, projectile.hitbox.height, CalculateBrightness(projectile.x / tileSize, projectile.y / tileSize, player.x / tileSize, player.y / tileSize, true));
+    }
+}
+
 void ShowStatement() {
     // Draw the current statement string in a text box above the button
     DrawTextBox(defaultFont, currentStatementString, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 - 50, 200, 40, {255, 255, 255}, 0.3f, ALIGN_CENTER);

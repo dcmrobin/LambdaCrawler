@@ -3,6 +3,7 @@
 
 void RenderPlayer();
 void RenderEntities();
+void RenderProjectiles();
 void ShowStatement();
 void RenderTerminal();
 void RenderDeathScreen();
