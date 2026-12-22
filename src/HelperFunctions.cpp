@@ -271,8 +271,6 @@ void TriggerButtonAction(ButtonAction action) {
             std::exit(0); // Cleanly exit the application
             break;
         case BTN_SHOW_STATEMENT:
-            buttons[0].text = "Starting...";
-            RenderButtons();
             GenerateRoot();
             player.currentPower = MinSteps(rootNode);
             gameState = STATE_SHOW_STATEMENT; // Change the gameState to show the statement that needs to be simplified in this run
