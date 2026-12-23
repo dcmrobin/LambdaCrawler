@@ -30,7 +30,7 @@ void UpdateEntities() {
         // Only pathfind (chase) if near the player and is visible to them
         int playerTileX = (player.x + player.hitbox.x + player.hitbox.width / 2) / tileSize;
         int playerTileY = (player.y + player.hitbox.y + player.hitbox.height / 2) / tileSize;
-        if (entity.name != "3" && IsNearPosition(playerTileX, playerTileY, entity.x / tileSize, entity.y / tileSize, entity.detectionRange)) { // If near player
+        if (entity.name != "3" && entity.name != "minus_1" && entity.name != "1" && IsNearPosition(playerTileX, playerTileY, entity.x / tileSize, entity.y / tileSize, entity.detectionRange)) { // If near player
             if (IsVisibleFromPosition(playerTileX, playerTileY, entity.x / tileSize, entity.y / tileSize)) { // If visible to player
                 if (entity.path.empty() || playerTileX != entity.pathTargetX || playerTileY != entity.pathTargetY) {
                     entity.pathTargetX = playerTileX;
@@ -161,7 +161,7 @@ void UpdateEntities() {
         Hitbox entityHitbox = {entity.x + entity.hitbox.x, entity.y + entity.hitbox.y, entity.hitbox.width, entity.hitbox.height};
 
         // Check if colliding with player
-        if (Intersects(entityHitbox, player.getWorldHitbox())) {
+        if ((entity.name == "pi" || entity.name == "i") && Intersects(entityHitbox, player.getWorldHitbox())) {
             entity.currentHealth = 0;
             player.currentHealth -= entity.damage;
             if (player.currentHealth <= 0) {
@@ -179,6 +179,21 @@ void UpdateEntities() {
                             entity.spriteName = "3";
                         }
                         break;
+                    case SQUARE:
+                        if (entity.name == "i") {
+                            entity.name = "minus_1";
+                            entity.spriteName = "minus_1";
+                        } else if (entity.name == "minus_1" || entity.name == "1") {
+                            entity.name = "1";
+                            entity.spriteName = "1";
+                        } else {
+                            entity.currentHealth -= 2;
+                            Entity duplicate = entity;
+                            entity.x += Random(-20, 20);
+                            entity.y += Random(-20, 20);
+                            entities.push_back(duplicate);
+                        }
+                        break;
                     default:
                         break;
                 }
@@ -191,11 +206,11 @@ void UpdateEntities() {
 void UpdateProjectiles() {
     for (int i = 0; i < (int)projectiles.size(); i++) {
         if (projectiles[i].lifetime <= 0 ||
-            projectiles[i].x >= mapWidth * tileSize || projectiles[i].y >= mapHeight * tileSize || projectiles[i].x == 0 || projectiles[i].y == 0) {
+            projectiles[i].x >= mapWidth * tileSize || projectiles[i].y >= mapHeight * tileSize || projectiles[i].x <= 0 || projectiles[i].y <= 0) {
             projectiles.erase(projectiles.begin() + i);
         }
         if (mapTiles[std::round(projectiles[i].x / tileSize)][std::round(projectiles[i].y / tileSize)].type == WALL_TOP ||
-            mapTiles[std::round(projectiles[i].x / tileSize)][std::round(projectiles[i].y / tileSize)].type == WALL_TOP) {
+            mapTiles[std::round(projectiles[i].x / tileSize)][std::round(projectiles[i].y / tileSize)].type == WALL) {
             projectiles[i].lifetime = 0;
         }
         projectiles[i].x += projectiles[i].dx * projectiles[i].speed;

@@ -14,6 +14,8 @@ struct Player {
     int maxHealth = 100;
     int currentHealth = 100;
     int currentPower = 5;
+    float xReload = 1;
+    float intReload = 1;
     Hitbox hitbox = {3, 28, 10, 4};
     // Returns the hitbox in world coordinates
     Hitbox getWorldHitbox() const {

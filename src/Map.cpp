@@ -232,8 +232,16 @@ void SpawnEntities() {
         Entity enemy = {}; // Declare the default enemy entity
         enemy.x = randX * tileSize; // Set its position
         enemy.y = randY * tileSize;
-        enemy.name = "pi";
-        enemy.spriteName = "pi_idle";
+        enemy.currentHealth = 10;
+        if (CoinFlip()) {
+            enemy.name = "i";
+            enemy.spriteName = "i_idle";
+            enemy.damage = 20;
+        } else {
+            enemy.name = "pi";
+            enemy.spriteName = "pi_idle";
+            enemy.damage = 10;
+        }
         entities.push_back(enemy); // Add the new enemy to the list of enemies for updating and rendering
     }
 }

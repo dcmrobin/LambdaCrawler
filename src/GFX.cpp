@@ -41,6 +41,10 @@ std::vector<std::string> sprite_names = {
     "exitButton_pressed",
     "pi_idle",
     "3",
+    "minus_1",
+    "1",
+    "i_idle",
+    "player_projectile_x_squared",
     "battery",
     "player_projectile_int"
 };

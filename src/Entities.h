@@ -22,6 +22,7 @@ struct Entity {
 
 enum ProjectileType {
     INT_CAST,
+    SQUARE,
 };
 
 struct Projectile {

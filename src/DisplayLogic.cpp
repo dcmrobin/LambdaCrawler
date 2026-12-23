@@ -366,4 +366,11 @@ void RenderPlayerUI() {
     UpdateButtons();
     DrawPlayerStats();
     DrawTextBox(defaultFont, currentStatementString, 90, 10, 180, 40, {255, 255, 255}, 0.3f, ALIGN_CENTER);
+    
+    int zOffset = IsKeyPressed(KEY_Z, true) ? 2 : 0;
+    int xOffset = IsKeyPressed(KEY_X, true) ? 2 : 0;
+    DrawText(defaultFont, "[Z]:", 20, LOGICAL_HEIGHT - 20 + zOffset, {255, (Uint8)(player.xReload != 1 ? 0 : 255), (Uint8)(player.xReload != 1 ? 0 : 255)}, 0.4f, ALIGN_CENTER);
+    DrawText(defaultFont, "[X]:", 60, LOGICAL_HEIGHT - 20 + xOffset, {255, (Uint8)(player.intReload != 1 ? 0 : 255), (Uint8)(player.intReload != 1 ? 0 : 255)}, 0.4f, ALIGN_CENTER);
+    DrawSprite("player_projectile_x_squared", 30, LOGICAL_HEIGHT - 25, 8, 8, player.xReload);
+    DrawSprite("player_projectile_int", 70, LOGICAL_HEIGHT - 25, 16, 8, player.intReload);
 }

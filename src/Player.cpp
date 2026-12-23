@@ -8,6 +8,18 @@ extern int cameraX;
 extern int cameraY;
 
 void HandlePlayerInput() {
+    if (player.xReload < 1) {
+        player.xReload += 0.05;
+        if (player.xReload >= 1) {
+            player.xReload = 1;
+        }
+    }
+    if (player.intReload < 1) {
+        player.intReload += 0.05;
+        if (player.intReload >= 1) {
+            player.intReload = 1;
+        }
+    }
     // Handle movement
     auto canMove = [](int newX, int newY) {
         Hitbox newHitbox = player.getWorldHitbox();
@@ -81,11 +93,26 @@ void HandlePlayerInput() {
         player.dy = 0;
     }
 
-    if (IsKeyPressed(KEY_X, false)) {
+    if (IsKeyPressed(KEY_X, false) && player.intReload >= 1) {
+        player.intReload = 0;
         Projectile projectile;
         projectile.type = INT_CAST;
+        projectile.spriteName = "player_projectile_int";
+        projectile.hitbox.width = 16;
         projectile.x = player.x;
-        projectile.y = player.y + 15;
+        projectile.y = player.y + (player.hitbox.height/2)*10;
+        projectile.dx = player.prevDX;
+        projectile.dy = player.prevDY;
+        projectiles.push_back(projectile);
+    }
+    if (IsKeyPressed(KEY_Z, false) && player.xReload >= 1) {
+        player.xReload = 0;
+        Projectile projectile;
+        projectile.type = SQUARE;
+        projectile.spriteName = "player_projectile_x_squared";
+        projectile.hitbox.width = 8;
+        projectile.x = player.x;
+        projectile.y = player.y + (player.hitbox.height/2)*10;
         projectile.dx = player.prevDX;
         projectile.dy = player.prevDY;
         projectiles.push_back(projectile);
@@ -127,10 +154,6 @@ void HandlePlayerInput() {
                 }
             }
         }
-    }
-
-    if (IsKeyPressed(KEY_Z, false)) {
-        // Perform action Z
     }
 }
 
