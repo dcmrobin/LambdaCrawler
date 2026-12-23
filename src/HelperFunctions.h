@@ -7,9 +7,11 @@
 #include <vector>
 #include <SDL_image.h>
 #include <cmath>
+#include <cstring>
 #include <filesystem>
 #include <iostream>
 #include <random>
+#include <fstream>
 #include "Types.h"
 #include "game.h"
 #include "GFX.h"
@@ -42,5 +44,5 @@ void UpdateButtons();
 bool IsMouseButtonPressed(int button);
 void TriggerButtonAction(ButtonAction action);
 void UpdateSliders();
-void LoadGameIntoMemory();
+bool LoadGameIntoMemory();
 void SaveGameToMemory();

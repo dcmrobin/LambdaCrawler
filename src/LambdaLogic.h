@@ -7,6 +7,7 @@ extern LambdaNode* answerNode;
 extern std::vector<LambdaNode**> redexes;
 extern std::vector<LambdaSlotInfo> slots;
 extern int maxDepth;
+extern int safeNameNum;
 
 LambdaNode* CreateNode(LambdaNodeType type, const std::string& name);
 LambdaNode* CloneNode(LambdaNode* node);

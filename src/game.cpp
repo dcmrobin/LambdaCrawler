@@ -96,7 +96,7 @@ void UpdateMenu() {
     buttons[0].y = (LOGICAL_HEIGHT / 2 - buttons[0].height / 2)-20;
 
     // Only set the load game button's text to "Load Game" if it isn't already set to a feedback message
-    buttons[1].text = (buttons[1].text != "Game Loaded" && buttons[1].text != "No Save File") ? "Load Game" : buttons[1].text;
+    buttons[1].text = (buttons[1].text != "Game Loaded" && buttons[1].text != "No Save File" && buttons[1].text != "Save Unreadable") ? "Load Game" : buttons[1].text;
     buttons[1].action = BTN_LOAD_GAME;
     buttons[1].x = (LOGICAL_WIDTH / 2 - buttons[1].width / 2)-85;
     buttons[1].y = (LOGICAL_HEIGHT / 2 - buttons[1].height / 2)+5;

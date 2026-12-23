@@ -12,6 +12,7 @@ extern int minimapOffset;
 // The map is a collection of tiles
 extern std::vector<std::vector<Tile>> mapTiles;
 extern std::vector<Terminal> terminals;
+extern std::vector<Partition> mapPartitions;
 extern Terminal currentTerminal;
 extern Partition map;
 

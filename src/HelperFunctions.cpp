@@ -279,10 +279,18 @@ void TriggerButtonAction(ButtonAction action) {
             std::exit(0); // Cleanly exit the application
             break;
         case BTN_SHOW_STATEMENT:
-            GenerateRoot();
-            player.currentHealth = player.maxHealth;
-            player.currentPower = MinSteps(rootNode);
-            gameState = STATE_SHOW_STATEMENT; // Change the gameState to show the statement that needs to be simplified in this run
+            if (buttons[1].text != "Game Loaded") {
+                GenerateRoot();
+                player.currentHealth = player.maxHealth;
+                player.currentPower = MinSteps(rootNode);
+                gameState = STATE_SHOW_STATEMENT; // Change the gameState to show the statement that needs to be simplified in this run
+            } else {
+                if (currentLevel <= 0) currentLevel = 1;
+                gameState = STATE_RUN;
+                for (auto &button : buttons) {
+                    button.text = "null";
+                }
+            }
             break;
         case BTN_START_GAME:
             for (auto &button : buttons) {
@@ -295,8 +303,11 @@ void TriggerButtonAction(ButtonAction action) {
             break;
         case BTN_LOAD_GAME:
             if (std::filesystem::exists("save.dat")) { // Check if the save file exists
-                buttons[1].text = "Game Loaded"; // Show confirmation that the save file has been loaded
-                LoadGameIntoMemory();
+                if (LoadGameIntoMemory()) {
+                    buttons[1].text = "Game Loaded"; // Show confirmation that the save file has been loaded
+                } else {
+                    buttons[1].text = "Save Unreadable";
+                }
             } else {
                 buttons[1].text = "No Save File"; // Show to the player that no save file exists
             }
@@ -508,10 +519,208 @@ void UpdateSliders() {
     }
 }
 
-void LoadGameIntoMemory() {
-    //
+void WriteString(std::ofstream& out, const std::string& str) {
+    size_t len = str.size();
+    out.write(reinterpret_cast<const char*>(&len), sizeof(size_t));
+    if (len > 0) {
+        out.write(str.data(), len);
+    }
+}
+
+std::string ReadString(std::ifstream& in) {
+    size_t len = 0;
+    in.read(reinterpret_cast<char*>(&len), sizeof(size_t));
+    std::string str(len, '\0');
+    if (len > 0) {
+        in.read(&str[0], len);
+    }
+    return str;
+}
+
+void WriteLambdaNode(std::ofstream& out, const LambdaNode* node) {
+    bool exists = (node != nullptr);
+    out.write(reinterpret_cast<const char*>(&exists), sizeof(bool));
+    if (!exists) return;
+
+    out.write(reinterpret_cast<const char*>(&node->type), sizeof(LambdaNodeType));
+    WriteString(out, node->name);
+
+    size_t childCount = node->children.size();
+    out.write(reinterpret_cast<const char*>(&childCount), sizeof(size_t));
+    for (const LambdaNode* child : node->children) {
+        WriteLambdaNode(out, child);
+    }
+}
+
+LambdaNode* ReadLambdaNode(std::ifstream& in) {
+    bool exists = false;
+    in.read(reinterpret_cast<char*>(&exists), sizeof(bool));
+    if (!exists) return nullptr;
+
+    LambdaNode* node = new LambdaNode();
+    in.read(reinterpret_cast<char*>(&node->type), sizeof(LambdaNodeType));
+    node->name = ReadString(in);
+
+    size_t childCount = 0;
+    in.read(reinterpret_cast<char*>(&childCount), sizeof(size_t));
+    node->children.resize(childCount);
+    for (size_t i = 0; i < childCount; ++i) {
+        node->children[i] = ReadLambdaNode(in);
+    }
+    return node;
 }
 
 void SaveGameToMemory() {
-    //
+    // std::ios::trunc is default, so this automatically overwrites save.dat
+    std::ofstream out("save.dat", std::ios::binary | std::ios::trunc);
+    if (!out.is_open()) return;
+
+    const char saveHeader[] = {'L', 'C', 'S', 'A', 'V', 'E', '1', '\0'};
+    out.write(saveHeader, sizeof(saveHeader));
+
+    // 1. Save Player
+    out.write(reinterpret_cast<const char*>(&player.x), sizeof(player.x));
+    out.write(reinterpret_cast<const char*>(&player.y), sizeof(player.y));
+    out.write(reinterpret_cast<const char*>(&player.dx), sizeof(player.dx));
+    out.write(reinterpret_cast<const char*>(&player.dy), sizeof(player.dy));
+    out.write(reinterpret_cast<const char*>(&player.prevDX), sizeof(player.prevDX));
+    out.write(reinterpret_cast<const char*>(&player.prevDY), sizeof(player.prevDY));
+    out.write(reinterpret_cast<const char*>(&player.moving), sizeof(player.moving));
+    WriteString(out, player.spriteName);
+    out.write(reinterpret_cast<const char*>(&player.speed), sizeof(player.speed));
+    out.write(reinterpret_cast<const char*>(&player.maxHealth), sizeof(player.maxHealth));
+    out.write(reinterpret_cast<const char*>(&player.currentHealth), sizeof(player.currentHealth));
+    out.write(reinterpret_cast<const char*>(&player.currentPower), sizeof(player.currentPower));
+    out.write(reinterpret_cast<const char*>(&player.xReload), sizeof(player.xReload));
+    out.write(reinterpret_cast<const char*>(&player.intReload), sizeof(player.intReload));
+    out.write(reinterpret_cast<const char*>(&player.hitbox), sizeof(player.hitbox));
+
+    // 2. Save Entities
+    size_t entityCount = entities.size();
+    out.write(reinterpret_cast<const char*>(&entityCount), sizeof(size_t));
+    for (const auto& e : entities) {
+        WriteString(out, e.name);
+        WriteString(out, e.spriteName);
+        out.write(reinterpret_cast<const char*>(&e.x), sizeof(e.x));
+        out.write(reinterpret_cast<const char*>(&e.y), sizeof(e.y));
+        out.write(reinterpret_cast<const char*>(&e.speed), sizeof(e.speed));
+        out.write(reinterpret_cast<const char*>(&e.damage), sizeof(e.damage));
+        out.write(reinterpret_cast<const char*>(&e.maxHealth), sizeof(e.maxHealth));
+        out.write(reinterpret_cast<const char*>(&e.currentHealth), sizeof(e.currentHealth));
+        out.write(reinterpret_cast<const char*>(&e.detectionRange), sizeof(e.detectionRange));
+        out.write(reinterpret_cast<const char*>(&e.giveUpTimer), sizeof(e.giveUpTimer));
+        out.write(reinterpret_cast<const char*>(&e.hitbox), sizeof(e.hitbox));
+        out.write(reinterpret_cast<const char*>(&e.pathTargetX), sizeof(e.pathTargetX));
+        out.write(reinterpret_cast<const char*>(&e.pathTargetY), sizeof(e.pathTargetY));
+    }
+
+    // 3. Save 2D MapTiles
+    out.write(reinterpret_cast<const char*>(&mapWidth), sizeof(mapWidth));
+    out.write(reinterpret_cast<const char*>(&mapHeight), sizeof(mapHeight));
+    out.write(reinterpret_cast<const char*>(&currentLevel), sizeof(currentLevel));
+    size_t rows = mapTiles.size();
+    out.write(reinterpret_cast<const char*>(&rows), sizeof(size_t));
+    for (const auto& row : mapTiles) {
+        size_t cols = row.size();
+        out.write(reinterpret_cast<const char*>(&cols), sizeof(size_t));
+        if (cols > 0) {
+            out.write(reinterpret_cast<const char*>(row.data()), cols * sizeof(Tile));
+        }
+    }
+
+    // 4. Save Lambda Simplification State
+    WriteString(out, currentStatementString);
+    out.write(reinterpret_cast<const char*>(&maxDepth), sizeof(maxDepth));
+    out.write(reinterpret_cast<const char*>(&safeNameNum), sizeof(safeNameNum));
+    WriteLambdaNode(out, rootNode);
+    WriteLambdaNode(out, answerNode);
+
+    out.close();
+}
+
+bool LoadGameIntoMemory() {
+    if (!std::filesystem::exists("save.dat")) return false;
+
+    std::ifstream in("save.dat", std::ios::binary);
+    if (!in.is_open()) return false;
+
+    const char saveHeader[] = {'L', 'C', 'S', 'A', 'V', 'E', '1', '\0'};
+    char loadedHeader[sizeof(saveHeader)] = {};
+    in.read(loadedHeader, sizeof(loadedHeader));
+    if (!in || std::memcmp(loadedHeader, saveHeader, sizeof(saveHeader)) != 0) return false;
+
+    // 1. Load Player
+    in.read(reinterpret_cast<char*>(&player.x), sizeof(player.x));
+    in.read(reinterpret_cast<char*>(&player.y), sizeof(player.y));
+    in.read(reinterpret_cast<char*>(&player.dx), sizeof(player.dx));
+    in.read(reinterpret_cast<char*>(&player.dy), sizeof(player.dy));
+    in.read(reinterpret_cast<char*>(&player.prevDX), sizeof(player.prevDX));
+    in.read(reinterpret_cast<char*>(&player.prevDY), sizeof(player.prevDY));
+    in.read(reinterpret_cast<char*>(&player.moving), sizeof(player.moving));
+    player.spriteName = ReadString(in);
+    in.read(reinterpret_cast<char*>(&player.speed), sizeof(player.speed));
+    in.read(reinterpret_cast<char*>(&player.maxHealth), sizeof(player.maxHealth));
+    in.read(reinterpret_cast<char*>(&player.currentHealth), sizeof(player.currentHealth));
+    in.read(reinterpret_cast<char*>(&player.currentPower), sizeof(player.currentPower));
+    in.read(reinterpret_cast<char*>(&player.xReload), sizeof(player.xReload));
+    in.read(reinterpret_cast<char*>(&player.intReload), sizeof(player.intReload));
+    in.read(reinterpret_cast<char*>(&player.hitbox), sizeof(player.hitbox));
+    if (!in) return false;
+
+    // 2. Load Entities
+    size_t entityCount = 0;
+    in.read(reinterpret_cast<char*>(&entityCount), sizeof(size_t));
+    entities.clear();
+    entities.resize(entityCount);
+    for (auto& e : entities) {
+        e.name = ReadString(in);
+        e.spriteName = ReadString(in);
+        in.read(reinterpret_cast<char*>(&e.x), sizeof(e.x));
+        in.read(reinterpret_cast<char*>(&e.y), sizeof(e.y));
+        in.read(reinterpret_cast<char*>(&e.speed), sizeof(e.speed));
+        in.read(reinterpret_cast<char*>(&e.damage), sizeof(e.damage));
+        in.read(reinterpret_cast<char*>(&e.maxHealth), sizeof(e.maxHealth));
+        in.read(reinterpret_cast<char*>(&e.currentHealth), sizeof(e.currentHealth));
+        in.read(reinterpret_cast<char*>(&e.detectionRange), sizeof(e.detectionRange));
+        in.read(reinterpret_cast<char*>(&e.giveUpTimer), sizeof(e.giveUpTimer));
+        in.read(reinterpret_cast<char*>(&e.hitbox), sizeof(e.hitbox));
+        in.read(reinterpret_cast<char*>(&e.pathTargetX), sizeof(e.pathTargetX));
+        in.read(reinterpret_cast<char*>(&e.pathTargetY), sizeof(e.pathTargetY));
+    }
+
+    // 3. Load 2D MapTiles
+    in.read(reinterpret_cast<char*>(&mapWidth), sizeof(mapWidth));
+    in.read(reinterpret_cast<char*>(&mapHeight), sizeof(mapHeight));
+    in.read(reinterpret_cast<char*>(&currentLevel), sizeof(currentLevel));
+    size_t rows = 0;
+    in.read(reinterpret_cast<char*>(&rows), sizeof(size_t));
+    mapTiles.resize(rows);
+    for (size_t i = 0; i < rows; ++i) {
+        size_t cols = 0;
+        in.read(reinterpret_cast<char*>(&cols), sizeof(size_t));
+        mapTiles[i].resize(cols);
+        if (cols > 0) {
+            in.read(reinterpret_cast<char*>(mapTiles[i].data()), cols * sizeof(Tile));
+        }
+    }
+    map = {mapWidth, mapHeight, 0, 0};
+    mapPartitions.clear();
+    if (!in) return false;
+
+    // 4. Load Lambda Simplification State
+    LambdaCleanup(); // Safely deletes old rootNode/answerNode and clears redexes/slots
+
+    currentStatementString = ReadString(in);
+    in.read(reinterpret_cast<char*>(&maxDepth), sizeof(maxDepth));
+    in.read(reinterpret_cast<char*>(&safeNameNum), sizeof(safeNameNum));
+
+    rootNode = ReadLambdaNode(in);
+    answerNode = ReadLambdaNode(in);
+
+    // Rebuild all pointer lists from the newly loaded rootNode
+    FindSlots();
+    FindRedexes();
+
+    in.close();
+    return in.good();
 }
