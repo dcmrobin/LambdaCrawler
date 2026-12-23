@@ -36,7 +36,7 @@ void game_loop() {
 }
 
 void UpdateGame() {
-    if (gameState == STATE_RUN) {
+    if (gameState == STATE_RUN && !showSettings) {
         UpdateKeyStates();
         HandlePlayerInput();
         UpdateEntities();

@@ -100,11 +100,11 @@ void RenderTerminal() {
     buttons[3].x = (LOGICAL_WIDTH / 2 - buttons[3].width / 2);
     buttons[3].y = (LOGICAL_HEIGHT / 2) + 20;
     buttons[3].active = true;
-    buttons[4].text = "EXIT";
-    buttons[4].action = BTN_TERMINAL_EXIT;
-    buttons[4].x = (LOGICAL_WIDTH / 2 - buttons[3].width / 2);
-    buttons[4].y = (LOGICAL_HEIGHT / 2) + 40;
-    buttons[4].active = true;
+    buttons[1].text = "EXIT";
+    buttons[1].action = BTN_TERMINAL_EXIT;
+    buttons[1].x = (LOGICAL_WIDTH / 2 - buttons[3].width / 2);
+    buttons[1].y = (LOGICAL_HEIGHT / 2) + 40;
+    buttons[1].active = true;
 }
 
 void RenderDeathScreen() {
@@ -224,8 +224,8 @@ void RenderMenu() {
         buttons[6].width = 40;
         buttons[6].height = 20;
         // Privacy agreement text box
-        DrawTextBox(defaultFont, "By playing this game as a student, you accept that your player data will be uploaded to a database for inspection.",
-            LOGICAL_WIDTH/2 + 20, LOGICAL_HEIGHT/2 + 10, 70, 100, {63, 63, 63}, 0.15f, ALIGN_CENTER); // Again, didn't fit the whole line on the screen so I split it
+        //DrawTextBox(defaultFont, "By playing this game as a student, you accept that your player data will be uploaded to a database for inspection.",
+        //    LOGICAL_WIDTH/2 + 20, LOGICAL_HEIGHT/2 + 10, 70, 100, {63, 63, 63}, 0.15f, ALIGN_CENTER); // Again, didn't fit the whole line on the screen so I split it
         // Load settings button
         buttons[7].text = buttons[7].text == "Loaded" || buttons[7].text == "None" || buttons[7].text == "Corrupt" ? buttons[7].text : "Load";
         buttons[7].textSize = 0.2f;
@@ -305,7 +305,7 @@ void DrawMinimap() {
     buttons[0].action = BTN_TOGGLE_MINIMAP;
     buttons[0].width = 50;
     buttons[0].x = (LOGICAL_WIDTH / 2) + 160 + minimapOffset - buttons[0].width;
-    buttons[0].y = (LOGICAL_HEIGHT /2 ) - 125;
+    buttons[0].y = (LOGICAL_HEIGHT / 2) - 125;
     buttons[0].active = true;
     healthBarY = 30;
     if (minimapOffset != 0) { // Only draw the minimap if it is shown
@@ -362,8 +362,8 @@ void DrawPlayerStats() {
 void RenderPlayerUI() {
     // Draw a minimap in the top right corner of the screen, showing the player's position and the surrounding area
     DrawMinimap();
-    RenderButtons();
     UpdateButtons();
+    UpdateSliders();
     DrawPlayerStats();
     DrawTextBox(defaultFont, currentStatementString, 90, 10, 180, 40, {255, 255, 255}, 0.3f, ALIGN_CENTER);
     
@@ -373,4 +373,90 @@ void RenderPlayerUI() {
     DrawText(defaultFont, "[X]:", 60, LOGICAL_HEIGHT - 20 + xOffset, {255, (Uint8)(player.intReload != 1 ? 0 : 255), (Uint8)(player.intReload != 1 ? 0 : 255)}, 0.4f, ALIGN_CENTER);
     DrawSprite("player_projectile_x_squared", 30, LOGICAL_HEIGHT - 25, 8, 8, player.xReload);
     DrawSprite("player_projectile_int", 70, LOGICAL_HEIGHT - 25, 16, 8, player.intReload);
+
+    buttons[2].text = showSettings ? "Quit" : "Pause";
+    buttons[2].action = showSettings ? BTN_QUIT_APPLICATION : BTN_SHOW_SETTINGS;
+    buttons[2].x = showSettings ? (LOGICAL_WIDTH / 2) - 10 : LOGICAL_WIDTH - 50;
+    buttons[2].y = showSettings ? (LOGICAL_HEIGHT / 2) : LOGICAL_HEIGHT - 50;
+    buttons[2].width = 50;
+    buttons[2].active = true;
+    if (showSettings) {
+        DrawSprite("button", LOGICAL_WIDTH/2 - 40, LOGICAL_HEIGHT/2 - 130, 120, 240); // Draw the settings panel sprite if showSettings is true (button sprite used for now)
+        DrawText(defaultFont, "Settings", LOGICAL_WIDTH/2 + 10, LOGICAL_HEIGHT/2 - 50, {63, 63, 63}, 0.5, ALIGN_CENTER); // Draw settings panel header
+
+        // Set up exit settings button
+        buttons[4].text = ""; // Exit settings button has no text on it
+        // Set the action for the exit settings button to BTN_HIDE_SETTINGS, which sets the showSettings flag to false, hiding the settings panel
+        buttons[4].action = BTN_HIDE_SETTINGS;
+        // Position the exit settings button at the top right of the settings panel
+        buttons[4].x = LOGICAL_WIDTH/2 + 48;
+        buttons[4].y = LOGICAL_HEIGHT/2 - 60;
+        // Set the exit button's scale to square
+        buttons[4].width = 20;
+        buttons[4].height = 20;
+
+        // Set up volume slider
+        sliders[3].text = "Volume: "; // Set the label for the volume slider
+        // Set the volume slider's width and height
+        sliders[3].width = 70;
+        sliders[3].height = 10;
+        // Position volume slider underneath the settings header
+        sliders[3].x = LOGICAL_WIDTH/2 - sliders[0].width/2 + 20;
+        sliders[3].y = LOGICAL_HEIGHT/2 - 30;
+
+        // Set up window mode options
+        DrawText(defaultFont, "Window mode:", LOGICAL_WIDTH/2 + 20, LOGICAL_HEIGHT/2 - 15, {63, 63, 63}, 0.3, ALIGN_CENTER); // Window options header
+        // Fullscreen button
+        buttons[5].text = "Fullscreen";
+        buttons[5].textSize = 0.2f;
+        buttons[5].action = BTN_FULLSCREEN;
+        buttons[5].x = LOGICAL_WIDTH/2 - 20;
+        buttons[5].y = LOGICAL_HEIGHT/2 - 15;
+        buttons[5].width = 40;
+        buttons[5].height = 20;
+        // Windowed button
+        buttons[6].text = "Windowed";
+        buttons[6].textSize = 0.2f;
+        buttons[6].action = BTN_WINDOWED;
+        buttons[6].x = LOGICAL_WIDTH/2 + 20;
+        buttons[6].y = LOGICAL_HEIGHT/2 - 15;
+        buttons[6].width = 40;
+        buttons[6].height = 20;
+        // Privacy agreement text box
+        //DrawTextBox(defaultFont, "By playing this game as a student, you accept that your player data will be uploaded to a database for inspection.",
+        //    LOGICAL_WIDTH/2 + 20, LOGICAL_HEIGHT/2 + 10, 70, 100, {63, 63, 63}, 0.15f, ALIGN_CENTER); // Again, didn't fit the whole line on the screen so I split it
+        // Load settings button
+        buttons[7].text = buttons[7].text == "Loaded" || buttons[7].text == "None" || buttons[7].text == "Corrupt" ? buttons[7].text : "Load";
+        buttons[7].textSize = 0.2f;
+        buttons[7].action = BTN_LOAD_SETTINGS;
+        buttons[7].x = LOGICAL_WIDTH/2 - 22;
+        buttons[7].y = LOGICAL_HEIGHT/2 + 25;
+        buttons[7].width = 25;
+        buttons[7].height = 20;
+        // Save settings button
+        buttons[8].text = buttons[8].text == "Saved" || buttons[8].text == "Error" ? buttons[8].text : "Save";
+        buttons[8].textSize = 0.2f;
+        buttons[8].action = BTN_SAVE_SETTINGS;
+        buttons[8].x = LOGICAL_WIDTH/2 + 8;
+        buttons[8].y = LOGICAL_HEIGHT/2 + 25;
+        buttons[8].width = 25;
+        buttons[8].height = 20;
+        // Apply settings button
+        buttons[9].text = settingsApplied ? "Applied" : "Apply";
+        buttons[9].textSize = 0.2f;
+        buttons[9].action = BTN_APPLY_SETTINGS;
+        buttons[9].x = LOGICAL_WIDTH/2 + 38;
+        buttons[9].y = LOGICAL_HEIGHT/2 + 25;
+        buttons[9].width = 25;
+        buttons[9].height = 20;
+        if (!aSettingHasChanged) { // If the player hasn't changed any settings yet...
+            buttons[9].active = false; // ...grey out the apply button, as there is nothing to apply yet
+        }
+    } else {
+        sliders[3].text = "null"; // Hide the volume slider when the settings panel is not showing
+        buttons[7].active = true; // Reactivate the load settings button for if the player reopens the settings panel
+        buttons[8].active = true; // Same for save settings button
+    }
+    RenderButtons();
+    RenderSliders();
 }
