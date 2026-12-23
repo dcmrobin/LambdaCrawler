@@ -17,6 +17,10 @@ struct KeyStates {
   bool startPressedPrev;
   bool enterPressed;
   bool enterPressedPrev;
+  bool escPressed;
+  bool escPressedPrev;
+  bool pPressed;
+  bool pPressedPrev;
 };
 
 extern KeyStates keystates;
@@ -29,7 +33,9 @@ enum InputKey {
     KEY_Z,
     KEY_X,
     KEY_START,
-    KEY_ENTER
+    KEY_ENTER,
+    KEY_ESC,
+    KEY_P,
 };
 
 enum GameStates {

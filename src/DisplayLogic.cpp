@@ -396,13 +396,13 @@ void RenderPlayerUI() {
         buttons[4].height = 20;
 
         // Set up volume slider
-        sliders[3].text = "Volume: "; // Set the label for the volume slider
+        sliders[0].text = "Volume: "; // Set the label for the volume slider
         // Set the volume slider's width and height
-        sliders[3].width = 70;
-        sliders[3].height = 10;
+        sliders[0].width = 70;
+        sliders[0].height = 10;
         // Position volume slider underneath the settings header
-        sliders[3].x = LOGICAL_WIDTH/2 - sliders[0].width/2 + 20;
-        sliders[3].y = LOGICAL_HEIGHT/2 - 30;
+        sliders[0].x = LOGICAL_WIDTH/2 - sliders[0].width/2 + 20;
+        sliders[0].y = LOGICAL_HEIGHT/2 - 30;
 
         // Set up window mode options
         DrawText(defaultFont, "Window mode:", LOGICAL_WIDTH/2 + 20, LOGICAL_HEIGHT/2 - 15, {63, 63, 63}, 0.3, ALIGN_CENTER); // Window options header
@@ -453,7 +453,7 @@ void RenderPlayerUI() {
             buttons[9].active = false; // ...grey out the apply button, as there is nothing to apply yet
         }
     } else {
-        sliders[3].text = "null"; // Hide the volume slider when the settings panel is not showing
+        sliders[0].text = "null"; // Hide the volume slider when the settings panel is not showing
         buttons[7].active = true; // Reactivate the load settings button for if the player reopens the settings panel
         buttons[8].active = true; // Same for save settings button
     }

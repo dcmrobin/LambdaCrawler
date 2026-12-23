@@ -20,6 +20,8 @@ void UpdateKeyStates() {
   keystates.rightPressedPrev = keystates.rightPressed;
   keystates.startPressedPrev = keystates.startPressed;
   keystates.enterPressedPrev = keystates.enterPressed;
+  keystates.escPressedPrev = keystates.escPressed;
+  keystates.pPressedPrev = keystates.pPressed;
 
   // Read current states
   const Uint8* keystate = SDL_GetKeyboardState(NULL);
@@ -31,6 +33,8 @@ void UpdateKeyStates() {
   keystates.xPressed = keystate[SDL_SCANCODE_X] || keystate[SDL_SCANCODE_SPACE];
   keystates.startPressed = keystate[SDL_SCANCODE_ESCAPE];
   keystates.enterPressed = keystate[SDL_SCANCODE_RETURN];
+  keystates.escPressed = keystate[SDL_SCANCODE_ESCAPE];
+  keystates.pPressed = keystate[SDL_SCANCODE_P];
 }
 
 void UpdateCamera() {
@@ -81,6 +85,8 @@ bool IsKeyPressed(InputKey key, bool held) {
             case KEY_X:     return keystates.xPressed && !keystates.xPressedPrev;
             case KEY_START: return keystates.startPressed && !keystates.startPressedPrev;
             case KEY_ENTER: return keystates.enterPressed && !keystates.enterPressedPrev;
+            case KEY_ESC:   return keystates.escPressed && !keystates.escPressedPrev;
+            case KEY_P:     return keystates.pPressed && !keystates.pPressedPrev;
             default:        return false;
         }
     }
@@ -95,6 +101,8 @@ bool IsKeyPressed(InputKey key, bool held) {
             case KEY_X:     return keystates.xPressed;
             case KEY_START: return keystates.startPressed;
             case KEY_ENTER: return keystates.enterPressed;
+            case KEY_ESC:   return keystates.escPressed;
+            case KEY_P:     return keystates.pPressed;
             default:        return false;
         }
     }

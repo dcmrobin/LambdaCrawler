@@ -37,6 +37,17 @@ void game_loop() {
 
 void UpdateGame() {
     if (gameState == STATE_RUN && !showSettings) {
+        if (IsKeyPressed(KEY_P, false) || IsKeyPressed(KEY_ESC, false)) {
+            showSettings = true;
+            settingsApplied = false;
+            originalVolumeSliderValue = sliders[0].value;
+            buttons[9].active = false;
+            for (int i = 0; i < 4; i++) {                
+                buttons[i].active = false;
+            }                                            
+            buttons[4].spriteName = "exitButton";        
+            buttons[4].originalSpriteName = "exitButton";
+        }
         UpdateKeyStates();
         HandlePlayerInput();
         UpdateEntities();
