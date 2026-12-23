@@ -35,7 +35,7 @@ enum InputKey {
     KEY_START,
     KEY_ENTER,
     KEY_ESC,
-    KEY_P,
+    KEY_P
 };
 
 enum GameStates {
@@ -45,7 +45,8 @@ enum GameStates {
     STATE_PAUSE,
     STATE_TERMINAL,
     STATE_DEAD,
-}; // Defining all possible game states
+    STATE_WIN
+};
 
 extern GameStates gameState;
 
@@ -72,7 +73,7 @@ enum ButtonAction {
     BTN_SHOW_STATEMENT,
     BTN_TERMINAL_REDUCE,
     BTN_TERMINAL_EXIT
-}; // Defining all possible button actions
+};
 
 struct Button {
     // Button position

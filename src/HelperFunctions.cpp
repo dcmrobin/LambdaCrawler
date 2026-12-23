@@ -410,6 +410,8 @@ void TriggerButtonAction(ButtonAction action) {
             player.currentPower--;
             if (player.currentPower <= 0 && (int)redexes.size() > 0) {
                 gameState = STATE_DEAD;
+            } else if ((int)redexes.size() == 0) {
+                gameState = STATE_WIN;
             }
             currentStatementString = ConvertNodeToString(rootNode);
             GenerateMap();

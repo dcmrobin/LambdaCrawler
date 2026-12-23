@@ -57,7 +57,7 @@ void UpdateGame() {
         UpdateMenu();
         UpdateButtons();
         UpdateSliders();
-    } else if (gameState == STATE_SHOW_STATEMENT || gameState == STATE_TERMINAL || gameState == STATE_DEAD) {
+    } else if (gameState == STATE_SHOW_STATEMENT || gameState == STATE_TERMINAL || gameState == STATE_DEAD || gameState == STATE_WIN) {
         UpdateButtons();
     }
 }
@@ -81,6 +81,9 @@ void RenderGame() {
         RenderButtons();
     } else if (gameState == STATE_DEAD) {
         RenderDeathScreen();
+        RenderButtons();
+    } else if (gameState == STATE_WIN) {
+        RenderWinScreen();
         RenderButtons();
     }
 }

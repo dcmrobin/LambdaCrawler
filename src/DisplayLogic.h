@@ -7,6 +7,7 @@ void RenderProjectiles();
 void ShowStatement();
 void RenderTerminal();
 void RenderDeathScreen();
+void RenderWinScreen();
 void RenderMap();
 void RenderMenu();
 void RenderButtons();

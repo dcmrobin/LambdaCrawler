@@ -126,6 +126,18 @@ void RenderDeathScreen() {
     buttons[3].active = true;
 }
 
+void RenderWinScreen() {
+    for (auto& button : buttons) {
+        button.text = "null";
+    }
+    DrawTextBox(defaultFont, "Congratulations! You simplified the Lambda statement completely: " + currentStatementString, LOGICAL_WIDTH/2, LOGICAL_HEIGHT/2, 100, 50, {0, 255, 0, 255}, 0.3, ALIGN_CENTER);
+    buttons[3].text = "RESTART";
+    buttons[3].action = BTN_SHOW_STATEMENT;
+    buttons[3].x = (LOGICAL_WIDTH / 2 - buttons[3].width / 2);
+    buttons[3].y = (LOGICAL_HEIGHT / 2) + 40;
+    buttons[3].active = true;
+}
+
 void RenderMap() {
     // Get player tile position
     extern int cameraX, cameraY;
@@ -268,7 +280,9 @@ void RenderButtons() {
         // Draw the button's text centered on the button
         int centerX = button.x + (button.width / 2);
         int centerY = button.y + (button.height / 2);
-        DrawText(defaultFont, button.text, centerX, button.pressed || !button.active ? centerY + 1 : centerY, button.textColor, button.textSize, ALIGN_CENTER);
+        if (button.text != "") {
+            DrawText(defaultFont, button.text, centerX, button.pressed || !button.active ? centerY + 1 : centerY, button.textColor, button.textSize, ALIGN_CENTER);
+        }
     }
 }
 
