@@ -42,3 +42,5 @@ void UpdateButtons();
 bool IsMouseButtonPressed(int button);
 void TriggerButtonAction(ButtonAction action);
 void UpdateSliders();
+void LoadGameIntoMemory();
+void SaveGameToMemory();
