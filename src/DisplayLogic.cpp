@@ -390,13 +390,13 @@ void RenderPlayerUI() {
 
     buttons[2].text = showSettings ? "Quit" : "Pause";
     buttons[2].action = showSettings ? BTN_QUIT_APPLICATION : BTN_SHOW_SETTINGS;
-    buttons[2].x = showSettings ? (LOGICAL_WIDTH / 2) - 10 : LOGICAL_WIDTH - 50;
+    buttons[2].x = showSettings ? (LOGICAL_WIDTH / 2) - 30 : LOGICAL_WIDTH - 50;
     buttons[2].y = showSettings ? (LOGICAL_HEIGHT / 2) : LOGICAL_HEIGHT - 50;
     buttons[2].width = 50;
     buttons[2].active = true;
     if (showSettings) {
         DrawSprite("button", LOGICAL_WIDTH/2 - 40, LOGICAL_HEIGHT/2 - 130, 120, 240); // Draw the settings panel sprite if showSettings is true (button sprite used for now)
-        DrawText(defaultFont, "Settings", LOGICAL_WIDTH/2 + 10, LOGICAL_HEIGHT/2 - 50, {63, 63, 63}, 0.5, ALIGN_CENTER); // Draw settings panel header
+        DrawText(defaultFont, "Paused", LOGICAL_WIDTH/2 + 10, LOGICAL_HEIGHT/2 - 50, {63, 63, 63}, 0.5, ALIGN_CENTER); // Draw settings panel header
 
         // Set up exit settings button
         buttons[4].text = ""; // Exit settings button has no text on it
@@ -409,6 +409,12 @@ void RenderPlayerUI() {
         buttons[4].width = 20;
         buttons[4].height = 20;
 
+        buttons[10].action = BTN_SAVE_GAME;
+        buttons[10].x = (LOGICAL_WIDTH / 2) + 20;
+        buttons[10].y = LOGICAL_HEIGHT / 2;
+        buttons[10].width = 50;
+        buttons[10].text = "Save";
+        buttons[10].active = true;
         // Set up volume slider
         sliders[0].text = "Volume: "; // Set the label for the volume slider
         // Set the volume slider's width and height
@@ -440,7 +446,7 @@ void RenderPlayerUI() {
         //DrawTextBox(defaultFont, "By playing this game as a student, you accept that your player data will be uploaded to a database for inspection.",
         //    LOGICAL_WIDTH/2 + 20, LOGICAL_HEIGHT/2 + 10, 70, 100, {63, 63, 63}, 0.15f, ALIGN_CENTER); // Again, didn't fit the whole line on the screen so I split it
         // Load settings button
-        buttons[7].text = buttons[7].text == "Loaded" || buttons[7].text == "None" || buttons[7].text == "Corrupt" ? buttons[7].text : "Load";
+        /*buttons[7].text = buttons[7].text == "Loaded" || buttons[7].text == "None" || buttons[7].text == "Corrupt" ? buttons[7].text : "Load";
         buttons[7].textSize = 0.2f;
         buttons[7].action = BTN_LOAD_SETTINGS;
         buttons[7].x = LOGICAL_WIDTH/2 - 22;
@@ -454,12 +460,12 @@ void RenderPlayerUI() {
         buttons[8].x = LOGICAL_WIDTH/2 + 8;
         buttons[8].y = LOGICAL_HEIGHT/2 + 25;
         buttons[8].width = 25;
-        buttons[8].height = 20;
+        buttons[8].height = 20;*/
         // Apply settings button
         buttons[9].text = settingsApplied ? "Applied" : "Apply";
         buttons[9].textSize = 0.2f;
         buttons[9].action = BTN_APPLY_SETTINGS;
-        buttons[9].x = LOGICAL_WIDTH/2 + 38;
+        buttons[9].x = LOGICAL_WIDTH/2 + 8;
         buttons[9].y = LOGICAL_HEIGHT/2 + 25;
         buttons[9].width = 25;
         buttons[9].height = 20;

@@ -296,12 +296,14 @@ void TriggerButtonAction(ButtonAction action) {
         case BTN_LOAD_GAME:
             if (std::filesystem::exists("save.dat")) { // Check if the save file exists
                 buttons[1].text = "Game Loaded"; // Show confirmation that the save file has been loaded
-                // Placeholder, would read the contents of the save file and load it into memory here
+                //LoadGameIntoMemory();
             } else {
                 buttons[1].text = "No Save File"; // Show to the player that no save file exists
             }
             buttons[1].active = false; // Load game button disables no matter the outcome so that the player doesn't press it more than necessary
             break;
+        case BTN_SAVE_GAME:
+            //SaveGameToMemory();
         case BTN_SHOW_SETTINGS:
             showSettings = true; // Set the showSettings flag to true in order to tell RenderMenu() to draw the settings panel
             settingsApplied = false; // Reset the settingsApplied flag to false, as the player has just opened the settings panel and hasn't applied any changes yet
