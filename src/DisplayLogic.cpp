@@ -368,9 +368,9 @@ void DrawMinimap() {
 void DrawPlayerStats() {
     FillRect(214, healthBarY - 1, 102, 12, {100, 100, 100, 255});
     FillRect(215, healthBarY, player.currentHealth, 10, {255, 0, 0, 255});
-    DrawText(defaultFont, "HP:", 200, healthBarY, {255, 255, 255, 255}, 0.3, ALIGN_LEFT);
-    DrawSprite("battery", 285, healthBarY + 20, 16, 16, 1.0f);
-    DrawText(defaultFont, ": " + std::to_string(player.currentPower), 310, healthBarY + 25, {255, 255, 255, 255}, 0.3, ALIGN_RIGHT);
+    DrawText(defaultFont, "HP:", 200, healthBarY, {255, 255, 255, 255}, 0.3, ALIGN_LEFT); // Draw the healthbar
+    DrawSprite("battery", 285, healthBarY + 20, 16, 16, 1.0f); // Draw the battery sprite to indicate power level of player
+    DrawText(defaultFont, ": " + std::to_string(player.currentPower), 310, healthBarY + 25, {255, 255, 255, 255}, 0.3, ALIGN_RIGHT); // The current power level
 }
 
 void RenderPlayerUI() {
@@ -379,21 +379,26 @@ void RenderPlayerUI() {
     UpdateButtons();
     UpdateSliders();
     DrawPlayerStats();
-    DrawTextBox(defaultFont, currentStatementString, 90, 10, 180, 40, {255, 255, 255}, 0.3f, ALIGN_CENTER);
+    DrawTextBox(defaultFont, currentStatementString, 90, 10, 180, 40, {255, 255, 255}, 0.3f, ALIGN_CENTER); // Draw the current lambda statement in the top left
     
     int zOffset = IsKeyPressed(KEY_Z, true) ? 2 : 0;
-    int xOffset = IsKeyPressed(KEY_X, true) ? 2 : 0;
+    int xOffset = IsKeyPressed(KEY_X, true) ? 2 : 0; // In order to show a little animation when either z or x are pressed
+
+    // Draw text to indicate what z and x do- they fire separate projectiles (different projectiles required depending on the enemy being fought)
     DrawText(defaultFont, "[Z]:", 20, LOGICAL_HEIGHT - 20 + zOffset, {255, (Uint8)(player.xReload != 1 ? 0 : 255), (Uint8)(player.xReload != 1 ? 0 : 255)}, 0.4f, ALIGN_CENTER);
     DrawText(defaultFont, "[X]:", 60, LOGICAL_HEIGHT - 20 + xOffset, {255, (Uint8)(player.intReload != 1 ? 0 : 255), (Uint8)(player.intReload != 1 ? 0 : 255)}, 0.4f, ALIGN_CENTER);
     DrawSprite("player_projectile_x_squared", 30, LOGICAL_HEIGHT - 25, 8, 8, player.xReload);
     DrawSprite("player_projectile_int", 70, LOGICAL_HEIGHT - 25, 16, 8, player.intReload);
 
+    // Set up the pause button (which turns into the quit button when pause is pressed)
     buttons[2].text = showSettings ? "Quit" : "Pause";
     buttons[2].action = showSettings ? BTN_QUIT_APPLICATION : BTN_SHOW_SETTINGS;
     buttons[2].x = showSettings ? (LOGICAL_WIDTH / 2) - 30 : LOGICAL_WIDTH - 50;
     buttons[2].y = showSettings ? (LOGICAL_HEIGHT / 2) : LOGICAL_HEIGHT - 50;
     buttons[2].width = 50;
     buttons[2].active = true;
+
+    // When the pause button is pressed
     if (showSettings) {
         DrawSprite("button", LOGICAL_WIDTH/2 - 40, LOGICAL_HEIGHT/2 - 130, 120, 240); // Draw the settings panel sprite if showSettings is true (button sprite used for now)
         DrawText(defaultFont, "Paused", LOGICAL_WIDTH/2 + 10, LOGICAL_HEIGHT/2 - 50, {63, 63, 63}, 0.5, ALIGN_CENTER); // Draw settings panel header
