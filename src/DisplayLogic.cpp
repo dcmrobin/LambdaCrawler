@@ -75,14 +75,17 @@ void ShowStatement() {
 void RenderTerminal() {
     for (auto& button : buttons) {
         button.text = "null";
-    }
-    DrawSprite("terminal_screen", 0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+    } // Make all buttons null so that only the ones on this screen are rendered
+    DrawSprite("terminal_screen", 0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT); // Draw the background sprite
+    // Draw "RDX-TERMINAL_", suffixed with the terminals coordinates to make a unique name for the terminal
     DrawText(defaultFont, "RDX-TERMINAL_" + std::to_string(currentTerminal.tile.x) + std::to_string(currentTerminal.tile.y), LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 - 70, {106, 190, 48}, 0.6f, ALIGN_CENTER);
     LambdaNode* redex = *redexes[currentTerminal.redexIndex];
+    // Separate bits of the current statement string (necessary for drawing in coloured text)
     std::string redexString = ConvertNodeToString(redex);
     std::string beforeRedex = currentStatementString.substr(0, currentStatementString.find(redexString));
     std::string atRedex = currentStatementString.substr(beforeRedex.length(), redexString.length());
     std::string afterRedex = currentStatementString.substr(beforeRedex.length() + atRedex.length(), currentStatementString.length());
+    // Draw the current statement with the specific redex highlighted in red
     DrawColoredText(
         defaultFont,
         {
@@ -95,6 +98,7 @@ void RenderTerminal() {
         0.2f,
         ALIGN_CENTER
     );
+    // Set up the two buttons, REDUCE (reduces the statement and thereby generates a new level), and EXIT (exits the terminal, leaving the current level unchanged)
     buttons[3].text = "REDUCE";
     buttons[3].action = BTN_TERMINAL_REDUCE;
     buttons[3].x = (LOGICAL_WIDTH / 2 - buttons[3].width / 2);
